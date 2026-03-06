@@ -1,0 +1,1394 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GuestConnect - Complete Project Analysis</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.4.0/css/all.min.css" rel="stylesheet">
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap');
+  * { font-family: 'Inter', sans-serif; }
+  body { background: #0f172a; color: #e2e8f0; }
+  .glass { background: rgba(30, 41, 59, 0.7); backdrop-filter: blur(20px); border: 1px solid rgba(100, 116, 139, 0.2); }
+  .gradient-text { background: linear-gradient(135deg, #38bdf8, #818cf8, #c084fc); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+  .flow-arrow { color: #38bdf8; font-size: 1.5rem; }
+  .section-card { transition: all 0.3s ease; }
+  .section-card:hover { transform: translateY(-4px); box-shadow: 0 20px 60px rgba(56, 189, 248, 0.1); }
+  .node { transition: all 0.3s; cursor: pointer; }
+  .node:hover { transform: scale(1.05); }
+  .glow { box-shadow: 0 0 30px rgba(56, 189, 248, 0.15); }
+  .enhancement-card { border-left: 4px solid; transition: all 0.3s; }
+  .enhancement-card:hover { transform: translateX(8px); }
+  .priority-critical { border-left-color: #ef4444; }
+  .priority-high { border-left-color: #f59e0b; }
+  .priority-medium { border-left-color: #3b82f6; }
+  .priority-nice { border-left-color: #10b981; }
+  .tab-btn { cursor: pointer; transition: all 0.2s; }
+  .tab-btn.active { background: rgba(56, 189, 248, 0.2); border-color: #38bdf8; color: #38bdf8; }
+  .tab-content { display: none; }
+  .tab-content.active { display: block; }
+  .flowchart-box { min-width: 160px; text-align: center; padding: 12px 18px; border-radius: 12px; font-size: 0.85rem; font-weight: 600; position: relative; }
+  .flow-guest { background: linear-gradient(135deg, #0ea5e9, #0284c7); color: white; }
+  .flow-admin { background: linear-gradient(135deg, #8b5cf6, #7c3aed); color: white; }
+  .flow-vendor { background: linear-gradient(135deg, #10b981, #059669); color: white; }
+  .flow-staff { background: linear-gradient(135deg, #f59e0b, #d97706); color: white; }
+  .flow-system { background: linear-gradient(135deg, #64748b, #475569); color: white; }
+  .flow-db { background: linear-gradient(135deg, #ef4444, #dc2626); color: white; }
+  .connector { border-left: 3px dashed #475569; height: 30px; margin-left: 50%; }
+  .connector-h { border-top: 3px dashed #475569; width: 40px; display: inline-block; vertical-align: middle; }
+  .stat-number { font-size: 2.5rem; font-weight: 900; line-height: 1; }
+  .scroll-section { scroll-margin-top: 80px; }
+  nav { position: sticky; top: 0; z-index: 50; }
+  ::-webkit-scrollbar { width: 8px; }
+  ::-webkit-scrollbar-track { background: #1e293b; }
+  ::-webkit-scrollbar-thumb { background: #475569; border-radius: 4px; }
+  .tree-line { border-left: 2px solid #475569; margin-left: 14px; padding-left: 20px; }
+  .tree-item::before { content: ''; display: inline-block; width: 16px; height: 2px; background: #475569; vertical-align: middle; margin-right: 8px; margin-left: -20px; }
+</style>
+</head>
+<body class="min-h-screen">
+
+<!-- Navigation -->
+<nav class="glass border-b border-slate-700/50 px-6 py-3">
+  <div class="max-w-7xl mx-auto flex items-center justify-between">
+    <div class="flex items-center gap-3">
+      <i class="fas fa-hotel text-sky-400 text-xl"></i>
+      <span class="text-lg font-bold gradient-text">GuestConnect Analysis</span>
+    </div>
+    <div class="flex gap-2 flex-wrap">
+      <a href="#overview" class="px-3 py-1.5 rounded-lg text-xs font-medium text-slate-300 hover:text-sky-400 hover:bg-sky-400/10 transition">Overview</a>
+      <a href="#architecture" class="px-3 py-1.5 rounded-lg text-xs font-medium text-slate-300 hover:text-sky-400 hover:bg-sky-400/10 transition">Architecture</a>
+      <a href="#flowcharts" class="px-3 py-1.5 rounded-lg text-xs font-medium text-slate-300 hover:text-sky-400 hover:bg-sky-400/10 transition">Flowcharts</a>
+      <a href="#features" class="px-3 py-1.5 rounded-lg text-xs font-medium text-slate-300 hover:text-sky-400 hover:bg-sky-400/10 transition">Features</a>
+      <a href="#database" class="px-3 py-1.5 rounded-lg text-xs font-medium text-slate-300 hover:text-sky-400 hover:bg-sky-400/10 transition">Database</a>
+      <a href="#enhancements" class="px-3 py-1.5 rounded-lg text-xs font-medium text-slate-300 hover:text-sky-400 hover:bg-sky-400/10 transition">Enhancements</a>
+    </div>
+  </div>
+</nav>
+
+<!-- Hero -->
+<section class="py-16 px-6">
+  <div class="max-w-7xl mx-auto text-center">
+    <div class="inline-flex items-center gap-2 px-4 py-2 rounded-full glass text-sky-400 text-sm font-medium mb-6">
+      <i class="fas fa-microscope"></i> Deep Project Analysis
+    </div>
+    <h1 class="text-5xl md:text-6xl font-black mb-4">
+      <span class="gradient-text">GuestConnect</span>
+    </h1>
+    <p class="text-xl text-slate-400 mb-2">Paradise Resort - Activity Booking Platform</p>
+    <p class="text-slate-500 max-w-3xl mx-auto">A comprehensive, production-ready multi-tenant hotel management platform with QR entry, facial recognition, NFC bracelets, AI chatbot, beach booking, restaurant management, and a complete all-inclusive digital pass system.</p>
+    
+    <!-- Quick Stats -->
+    <div class="grid grid-cols-2 md:grid-cols-6 gap-4 mt-12 max-w-5xl mx-auto">
+      <div class="glass rounded-xl p-4 glow">
+        <div class="stat-number text-sky-400">66.5K</div>
+        <div class="text-xs text-slate-400 mt-1">Lines of Code</div>
+      </div>
+      <div class="glass rounded-xl p-4 glow">
+        <div class="stat-number text-purple-400">382</div>
+        <div class="text-xs text-slate-400 mt-1">API Routes</div>
+      </div>
+      <div class="glass rounded-xl p-4 glow">
+        <div class="stat-number text-emerald-400">73</div>
+        <div class="text-xs text-slate-400 mt-1">Migrations</div>
+      </div>
+      <div class="glass rounded-xl p-4 glow">
+        <div class="stat-number text-amber-400">30+</div>
+        <div class="text-xs text-slate-400 mt-1">HTML Pages</div>
+      </div>
+      <div class="glass rounded-xl p-4 glow">
+        <div class="stat-number text-rose-400">40+</div>
+        <div class="text-xs text-slate-400 mt-1">DB Tables</div>
+      </div>
+      <div class="glass rounded-xl p-4 glow">
+        <div class="stat-number text-teal-400">5</div>
+        <div class="text-xs text-slate-400 mt-1">User Roles</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Section 1: Project Overview & Technology Stack -->
+<section id="overview" class="scroll-section py-12 px-6">
+  <div class="max-w-7xl mx-auto">
+    <h2 class="text-3xl font-bold mb-8 flex items-center gap-3">
+      <i class="fas fa-layer-group text-sky-400"></i>
+      <span class="gradient-text">Technology Stack & Architecture Overview</span>
+    </h2>
+    
+    <div class="grid md:grid-cols-3 gap-6">
+      <!-- Backend -->
+      <div class="glass rounded-2xl p-6 section-card">
+        <div class="flex items-center gap-3 mb-4">
+          <div class="w-12 h-12 rounded-xl bg-sky-500/20 flex items-center justify-center">
+            <i class="fas fa-server text-sky-400 text-xl"></i>
+          </div>
+          <div>
+            <h3 class="font-bold text-white">Backend</h3>
+            <p class="text-xs text-slate-400">Server-Side Stack</p>
+          </div>
+        </div>
+        <ul class="space-y-2 text-sm">
+          <li class="flex items-center gap-2"><span class="w-2 h-2 rounded-full bg-sky-400"></span> <strong class="text-sky-300">Hono.js</strong> <span class="text-slate-400">- Ultra-fast web framework</span></li>
+          <li class="flex items-center gap-2"><span class="w-2 h-2 rounded-full bg-sky-400"></span> <strong class="text-sky-300">TypeScript</strong> <span class="text-slate-400">- Type-safe development</span></li>
+          <li class="flex items-center gap-2"><span class="w-2 h-2 rounded-full bg-sky-400"></span> <strong class="text-sky-300">Cloudflare Pages</strong> <span class="text-slate-400">- Edge deployment</span></li>
+          <li class="flex items-center gap-2"><span class="w-2 h-2 rounded-full bg-sky-400"></span> <strong class="text-sky-300">Cloudflare D1</strong> <span class="text-slate-400">- SQLite database</span></li>
+          <li class="flex items-center gap-2"><span class="w-2 h-2 rounded-full bg-sky-400"></span> <strong class="text-sky-300">OpenAI API</strong> <span class="text-slate-400">- AI chatbot & translations</span></li>
+          <li class="flex items-center gap-2"><span class="w-2 h-2 rounded-full bg-sky-400"></span> <strong class="text-sky-300">Wrangler CLI</strong> <span class="text-slate-400">- CF deployment tooling</span></li>
+        </ul>
+      </div>
+
+      <!-- Frontend -->
+      <div class="glass rounded-2xl p-6 section-card">
+        <div class="flex items-center gap-3 mb-4">
+          <div class="w-12 h-12 rounded-xl bg-purple-500/20 flex items-center justify-center">
+            <i class="fas fa-paint-brush text-purple-400 text-xl"></i>
+          </div>
+          <div>
+            <h3 class="font-bold text-white">Frontend</h3>
+            <p class="text-xs text-slate-400">Client-Side Stack</p>
+          </div>
+        </div>
+        <ul class="space-y-2 text-sm">
+          <li class="flex items-center gap-2"><span class="w-2 h-2 rounded-full bg-purple-400"></span> <strong class="text-purple-300">Hono JSX</strong> <span class="text-slate-400">- Server-side rendering</span></li>
+          <li class="flex items-center gap-2"><span class="w-2 h-2 rounded-full bg-purple-400"></span> <strong class="text-purple-300">TailwindCSS (CDN)</strong> <span class="text-slate-400">- Utility-first CSS</span></li>
+          <li class="flex items-center gap-2"><span class="w-2 h-2 rounded-full bg-purple-400"></span> <strong class="text-purple-300">Font Awesome</strong> <span class="text-slate-400">- Icon library</span></li>
+          <li class="flex items-center gap-2"><span class="w-2 h-2 rounded-full bg-purple-400"></span> <strong class="text-purple-300">Vanilla JS</strong> <span class="text-slate-400">- Client interactivity</span></li>
+          <li class="flex items-center gap-2"><span class="w-2 h-2 rounded-full bg-purple-400"></span> <strong class="text-purple-300">Web NFC API</strong> <span class="text-slate-400">- NFC bracelet encoding</span></li>
+          <li class="flex items-center gap-2"><span class="w-2 h-2 rounded-full bg-purple-400"></span> <strong class="text-purple-300">Canvas API</strong> <span class="text-slate-400">- Floor plans & maps</span></li>
+        </ul>
+      </div>
+
+      <!-- Infrastructure -->
+      <div class="glass rounded-2xl p-6 section-card">
+        <div class="flex items-center gap-3 mb-4">
+          <div class="w-12 h-12 rounded-xl bg-emerald-500/20 flex items-center justify-center">
+            <i class="fas fa-cloud text-emerald-400 text-xl"></i>
+          </div>
+          <div>
+            <h3 class="font-bold text-white">Infrastructure</h3>
+            <p class="text-xs text-slate-400">Platform & Tools</p>
+          </div>
+        </div>
+        <ul class="space-y-2 text-sm">
+          <li class="flex items-center gap-2"><span class="w-2 h-2 rounded-full bg-emerald-400"></span> <strong class="text-emerald-300">CF Workers</strong> <span class="text-slate-400">- Edge compute</span></li>
+          <li class="flex items-center gap-2"><span class="w-2 h-2 rounded-full bg-emerald-400"></span> <strong class="text-emerald-300">D1 Database</strong> <span class="text-slate-400">- Global SQLite</span></li>
+          <li class="flex items-center gap-2"><span class="w-2 h-2 rounded-full bg-emerald-400"></span> <strong class="text-emerald-300">Vite</strong> <span class="text-slate-400">- Build tooling</span></li>
+          <li class="flex items-center gap-2"><span class="w-2 h-2 rounded-full bg-emerald-400"></span> <strong class="text-emerald-300">Git</strong> <span class="text-slate-400">- Version control</span></li>
+          <li class="flex items-center gap-2"><span class="w-2 h-2 rounded-full bg-emerald-400"></span> <strong class="text-emerald-300">PM2</strong> <span class="text-slate-400">- Process manager</span></li>
+          <li class="flex items-center gap-2"><span class="w-2 h-2 rounded-full bg-emerald-400"></span> <strong class="text-emerald-300">Multi-tenant</strong> <span class="text-slate-400">- Property isolation</span></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Section 2: Project File Map -->
+<section id="architecture" class="scroll-section py-12 px-6">
+  <div class="max-w-7xl mx-auto">
+    <h2 class="text-3xl font-bold mb-8 flex items-center gap-3">
+      <i class="fas fa-sitemap text-purple-400"></i>
+      <span class="gradient-text">Project Map & File Architecture</span>
+    </h2>
+
+    <div class="grid md:grid-cols-2 gap-8">
+      <!-- File Tree -->
+      <div class="glass rounded-2xl p-6">
+        <h3 class="text-lg font-bold text-white mb-4 flex items-center gap-2">
+          <i class="fas fa-folder-tree text-amber-400"></i> File Structure
+        </h3>
+        <div class="text-sm font-mono space-y-1">
+          <div class="text-amber-400 font-bold">webapp/</div>
+          <div class="tree-line">
+            <div class="tree-item text-sky-300 font-bold">src/</div>
+            <div class="tree-line">
+              <div class="tree-item"><span class="text-emerald-400">index.tsx</span> <span class="text-slate-500">— 66,503 lines! Main monolith (ALL routes + SSR pages)</span></div>
+              <div class="tree-item"><span class="text-emerald-400">renderer.tsx</span> <span class="text-slate-500">— JSX renderer wrapper</span></div>
+            </div>
+            <div class="tree-item text-sky-300 font-bold">public/ <span class="text-slate-500 font-normal">— Static HTML pages & assets</span></div>
+            <div class="tree-line">
+              <div class="tree-item text-slate-300">admin-dashboard.html <span class="text-slate-500">— Admin panel SPA</span></div>
+              <div class="tree-item text-slate-300">admin-login.html <span class="text-slate-500">— Admin authentication</span></div>
+              <div class="tree-item text-slate-300">guest-pass.html <span class="text-slate-500">— Digital pass display</span></div>
+              <div class="tree-item text-slate-300">guest-portal.html <span class="text-slate-500">— Guest self-service portal</span></div>
+              <div class="tree-item text-slate-300">guest-pass-bar.html <span class="text-slate-500">— Reusable pass linking bar</span></div>
+              <div class="tree-item text-slate-300">staff-unified-scanner.html <span class="text-slate-500">— QR+Face+NFC scanner</span></div>
+              <div class="tree-item text-slate-300">staff-face-scanner.html <span class="text-slate-500">— Facial recognition scanner</span></div>
+              <div class="tree-item text-slate-300">staff-nfc-scanner.html <span class="text-slate-500">— NFC bracelet scanner</span></div>
+              <div class="tree-item text-slate-300">staff-nfc-encoder.html <span class="text-slate-500">— NFC encoding station</span></div>
+              <div class="tree-item text-slate-300">staff-pass-scanner.html <span class="text-slate-500">— Pass QR scanner</span></div>
+              <div class="tree-item text-slate-300">frontdesk-face-enrollment.html <span class="text-slate-500">— Biometric enrollment</span></div>
+              <div class="tree-item text-slate-300">biometric-compliance.html <span class="text-slate-500">— GDPR/BIPA compliance</span></div>
+              <div class="tree-item text-slate-300">face-scan-feature.html <span class="text-slate-500">— Marketing showcase</span></div>
+              <div class="tree-item text-slate-300">vendor-dashboard.html <span class="text-slate-500">— Vendor management SPA</span></div>
+              <div class="tree-item text-slate-300">vendor-login.html <span class="text-slate-500">— Vendor authentication</span></div>
+              <div class="tree-item text-slate-300">welcome.html <span class="text-slate-500">— Guest welcome page</span></div>
+              <div class="tree-item text-slate-300">nfc-test-simulator.html <span class="text-slate-500">— NFC testing tool</span></div>
+              <div class="tree-item text-slate-300">feedback.html, activity.html, chatbot-test.html...</div>
+              <div class="tree-item text-slate-300">*.png <span class="text-slate-500">— Logo assets</span></div>
+              <div class="tree-item text-sky-300 font-bold">static/</div>
+              <div class="tree-line">
+                <div class="tree-item text-slate-300">style.css, feedback.js</div>
+              </div>
+            </div>
+            <div class="tree-item text-sky-300 font-bold">migrations/ <span class="text-slate-500 font-normal">— 73 SQL migration files</span></div>
+            <div class="tree-line">
+              <div class="tree-item text-slate-300">0001_initial_schema.sql <span class="text-slate-500">→ Core tables</span></div>
+              <div class="tree-item text-slate-300">... through 0041 + timestamped migrations</div>
+              <div class="tree-item text-slate-300">20251221_mood_check_forms.sql <span class="text-slate-500">→ Latest</span></div>
+            </div>
+            <div class="tree-item text-emerald-400">package.json <span class="text-slate-500">— Dependencies (hono, openai)</span></div>
+            <div class="tree-item text-emerald-400">wrangler.jsonc <span class="text-slate-500">— Cloudflare config (D1 binding)</span></div>
+            <div class="tree-item text-emerald-400">vite.config.ts <span class="text-slate-500">— Vite + Hono build config</span></div>
+            <div class="tree-item text-emerald-400">tsconfig.json <span class="text-slate-500">— TypeScript config</span></div>
+            <div class="tree-item text-emerald-400">seed*.sql <span class="text-slate-500">— 10 seed data files</span></div>
+            <div class="tree-item text-emerald-400">ecosystem.config.cjs <span class="text-slate-500">— PM2 process config</span></div>
+            <div class="tree-item text-slate-500">*.md — 40+ documentation files</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Architecture Diagram -->
+      <div class="glass rounded-2xl p-6">
+        <h3 class="text-lg font-bold text-white mb-4 flex items-center gap-2">
+          <i class="fas fa-project-diagram text-sky-400"></i> System Architecture
+        </h3>
+        <div class="space-y-4">
+          <!-- Clients Layer -->
+          <div class="text-center text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">Client Layer</div>
+          <div class="grid grid-cols-4 gap-2">
+            <div class="flowchart-box flow-guest text-xs"><i class="fas fa-user mr-1"></i>Guest<br><span class="opacity-75">Mobile/Web</span></div>
+            <div class="flowchart-box flow-admin text-xs"><i class="fas fa-user-shield mr-1"></i>Admin<br><span class="opacity-75">Dashboard</span></div>
+            <div class="flowchart-box flow-vendor text-xs"><i class="fas fa-store mr-1"></i>Vendor<br><span class="opacity-75">Portal</span></div>
+            <div class="flowchart-box flow-staff text-xs"><i class="fas fa-id-badge mr-1"></i>Staff<br><span class="opacity-75">Scanners</span></div>
+          </div>
+          
+          <div class="text-center"><i class="fas fa-arrow-down text-slate-500 text-lg"></i></div>
+          
+          <!-- Edge Layer -->
+          <div class="text-center text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">Edge Network</div>
+          <div class="glass rounded-xl p-4 border-sky-500/30 border">
+            <div class="text-center">
+              <div class="text-sky-400 font-bold"><i class="fas fa-cloud"></i> Cloudflare Pages + Workers</div>
+              <div class="text-xs text-slate-400">Global edge deployment • SSR + Static</div>
+            </div>
+          </div>
+
+          <div class="text-center"><i class="fas fa-arrow-down text-slate-500 text-lg"></i></div>
+
+          <!-- Application Layer -->
+          <div class="text-center text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">Application Layer</div>
+          <div class="glass rounded-xl p-4 border-purple-500/30 border">
+            <div class="text-center mb-3">
+              <div class="text-purple-400 font-bold"><i class="fas fa-code"></i> Hono.js Framework (index.tsx)</div>
+              <div class="text-xs text-slate-400">382 routes • CORS • Permission middleware</div>
+            </div>
+            <div class="grid grid-cols-3 gap-2 text-xs">
+              <div class="bg-slate-700/50 rounded-lg p-2 text-center"><i class="fas fa-route text-sky-400"></i><br>REST APIs</div>
+              <div class="bg-slate-700/50 rounded-lg p-2 text-center"><i class="fas fa-file-code text-purple-400"></i><br>SSR Pages</div>
+              <div class="bg-slate-700/50 rounded-lg p-2 text-center"><i class="fas fa-shield-halved text-emerald-400"></i><br>Auth/RBAC</div>
+            </div>
+          </div>
+
+          <div class="text-center"><i class="fas fa-arrow-down text-slate-500 text-lg"></i></div>
+
+          <!-- Data Layer -->
+          <div class="text-center text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">Data Layer</div>
+          <div class="grid grid-cols-2 gap-3">
+            <div class="glass rounded-xl p-4 border-rose-500/30 border text-center">
+              <div class="text-rose-400 font-bold"><i class="fas fa-database"></i> Cloudflare D1</div>
+              <div class="text-xs text-slate-400">SQLite • 40+ tables • Multi-tenant</div>
+            </div>
+            <div class="glass rounded-xl p-4 border-amber-500/30 border text-center">
+              <div class="text-amber-400 font-bold"><i class="fas fa-brain"></i> OpenAI API</div>
+              <div class="text-xs text-slate-400">GPT-4 • Translations • Chatbot • OCR</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Route Categories -->
+    <div class="mt-8 glass rounded-2xl p-6">
+      <h3 class="text-lg font-bold text-white mb-4 flex items-center gap-2">
+        <i class="fas fa-route text-emerald-400"></i> API Route Map (382 Routes)
+      </h3>
+      <div class="grid md:grid-cols-4 gap-4 text-sm">
+        <div>
+          <h4 class="font-bold text-sky-400 mb-2"><i class="fas fa-user"></i> Guest Routes (~50)</h4>
+          <ul class="space-y-1 text-slate-400">
+            <li>• Hotel landing pages</li>
+            <li>• Activity browsing & booking</li>
+            <li>• Pass linking & auto-fill</li>
+            <li>• Tier benefits display</li>
+            <li>• My Perfect Week planner</li>
+            <li>• My Bookings management</li>
+            <li>• Mood check & feedback</li>
+            <li>• Beach booking system</li>
+            <li>• Restaurant reservation</li>
+            <li>• Menu viewing (multilingual)</li>
+            <li>• Room QR code landing</li>
+            <li>• Digital pass portal</li>
+            <li>• Room service ordering</li>
+          </ul>
+        </div>
+        <div>
+          <h4 class="font-bold text-purple-400 mb-2"><i class="fas fa-user-shield"></i> Admin Routes (~180)</h4>
+          <ul class="space-y-1 text-slate-400">
+            <li>• Dashboard & analytics</li>
+            <li>• Property settings & branding</li>
+            <li>• Room & QR management</li>
+            <li>• Vendor management</li>
+            <li>• Hotel offerings CRUD</li>
+            <li>• Restaurant floor plan designer</li>
+            <li>• Menu builder (OCR + AI)</li>
+            <li>• Beach zone management</li>
+            <li>• All-inclusive pass system</li>
+            <li>• Tier & benefit management</li>
+            <li>• Custom sections & info pages</li>
+            <li>• Feedback & mood analytics</li>
+            <li>• AI chatbot configuration</li>
+            <li>• User/role permissions</li>
+            <li>• Notification settings</li>
+            <li>• Hotel map builder</li>
+          </ul>
+        </div>
+        <div>
+          <h4 class="font-bold text-emerald-400 mb-2"><i class="fas fa-store"></i> Vendor Routes (~25)</h4>
+          <ul class="space-y-1 text-slate-400">
+            <li>• Login & authentication</li>
+            <li>• Dashboard & stats</li>
+            <li>• Activity CRUD</li>
+            <li>• Booking management</li>
+            <li>• Callback requests</li>
+            <li>• Profile management</li>
+            <li>• Image uploads</li>
+            <li>• AI translation</li>
+            <li>• Property linking</li>
+            <li>• Revenue tracking</li>
+          </ul>
+        </div>
+        <div>
+          <h4 class="font-bold text-amber-400 mb-2"><i class="fas fa-id-badge"></i> Staff + SuperAdmin (~60)</h4>
+          <ul class="space-y-1 text-slate-400">
+            <li>• Face verification</li>
+            <li>• NFC bracelet verification</li>
+            <li>• QR code scanning</li>
+            <li>• Digital pass verification</li>
+            <li>• Face enrollment</li>
+            <li>• NFC encoding station</li>
+            <li>• Beach check-in</li>
+            <li>• Restaurant check-in</li>
+            <li>• SuperAdmin hotel management</li>
+            <li>• Platform analytics</li>
+            <li>• Subscription management</li>
+            <li>• Support tickets</li>
+            <li>• Blog/showcase CMS</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Section 3: Flow Charts -->
+<section id="flowcharts" class="scroll-section py-12 px-6">
+  <div class="max-w-7xl mx-auto">
+    <h2 class="text-3xl font-bold mb-8 flex items-center gap-3">
+      <i class="fas fa-diagram-project text-emerald-400"></i>
+      <span class="gradient-text">System Flow Charts</span>
+    </h2>
+
+    <!-- Tab Navigation -->
+    <div class="flex flex-wrap gap-2 mb-6">
+      <button onclick="showFlowTab('guest')" class="tab-btn active px-4 py-2 rounded-lg border border-slate-600 text-sm font-medium" id="tab-guest">
+        <i class="fas fa-user text-sky-400"></i> Guest Journey
+      </button>
+      <button onclick="showFlowTab('checkin')" class="tab-btn px-4 py-2 rounded-lg border border-slate-600 text-sm font-medium" id="tab-checkin">
+        <i class="fas fa-qrcode text-emerald-400"></i> Check-in & Pass
+      </button>
+      <button onclick="showFlowTab('booking')" class="tab-btn px-4 py-2 rounded-lg border border-slate-600 text-sm font-medium" id="tab-booking">
+        <i class="fas fa-calendar-check text-purple-400"></i> Booking Flow
+      </button>
+      <button onclick="showFlowTab('admin')" class="tab-btn px-4 py-2 rounded-lg border border-slate-600 text-sm font-medium" id="tab-admin">
+        <i class="fas fa-user-shield text-amber-400"></i> Admin Workflow
+      </button>
+      <button onclick="showFlowTab('verification')" class="tab-btn px-4 py-2 rounded-lg border border-slate-600 text-sm font-medium" id="tab-verification">
+        <i class="fas fa-fingerprint text-rose-400"></i> Tri-Method Verification
+      </button>
+      <button onclick="showFlowTab('data')" class="tab-btn px-4 py-2 rounded-lg border border-slate-600 text-sm font-medium" id="tab-data">
+        <i class="fas fa-database text-teal-400"></i> Data Flow
+      </button>
+    </div>
+
+    <!-- Guest Journey Flow -->
+    <div id="flow-guest" class="tab-content active glass rounded-2xl p-8">
+      <h3 class="text-xl font-bold text-white mb-6">Guest Complete Journey Flow</h3>
+      <div class="overflow-x-auto">
+        <div class="min-w-[900px]">
+          <!-- Row 1: Entry Points -->
+          <div class="flex items-center justify-center gap-4 mb-2">
+            <div class="flowchart-box flow-guest"><i class="fas fa-qrcode mr-1"></i>Scan Room QR</div>
+            <span class="text-slate-500 font-bold">OR</span>
+            <div class="flowchart-box flow-guest"><i class="fas fa-link mr-1"></i>Direct URL</div>
+            <span class="text-slate-500 font-bold">OR</span>
+            <div class="flowchart-box flow-guest"><i class="fas fa-hashtag mr-1"></i>6-Digit PIN</div>
+          </div>
+          <div class="text-center"><i class="fas fa-arrow-down text-sky-400 text-xl"></i></div>
+          
+          <!-- Row 2: Landing -->
+          <div class="flex justify-center mb-2">
+            <div class="flowchart-box flow-system"><i class="fas fa-hotel mr-1"></i>Hotel Landing Page<br><span class="text-xs opacity-75">/hotel/:slug</span></div>
+          </div>
+          <div class="text-center"><i class="fas fa-arrow-down text-sky-400 text-xl"></i></div>
+
+          <!-- Row 3: Link Pass -->
+          <div class="flex justify-center mb-2">
+            <div class="flowchart-box flow-guest" style="background: linear-gradient(135deg, #0d9488, #0f766e);"><i class="fas fa-id-card mr-1"></i>Link Digital Pass (Optional)<br><span class="text-xs opacity-75">Enter pass reference → Auto-fill everywhere</span></div>
+          </div>
+          <div class="text-center"><i class="fas fa-arrow-down text-sky-400 text-xl"></i></div>
+
+          <!-- Row 4: Main Actions -->
+          <div class="flex items-start justify-center gap-3 mb-2 flex-wrap">
+            <div class="text-center">
+              <div class="flowchart-box flow-guest"><i class="fas fa-utensils mr-1"></i>Browse<br>Restaurants</div>
+              <div class="connector"></div>
+              <div class="flowchart-box flow-system text-xs"><i class="fas fa-book-open mr-1"></i>View Menu<br>(Multilingual)</div>
+              <div class="connector"></div>
+              <div class="flowchart-box flow-guest text-xs"><i class="fas fa-chair mr-1"></i>Reserve Table</div>
+            </div>
+            <div class="text-center">
+              <div class="flowchart-box flow-guest"><i class="fas fa-umbrella-beach mr-1"></i>Book Beach<br>Chair/Cabana</div>
+              <div class="connector"></div>
+              <div class="flowchart-box flow-system text-xs"><i class="fas fa-map mr-1"></i>Select Zone<br>& Time Slot</div>
+              <div class="connector"></div>
+              <div class="flowchart-box flow-guest text-xs"><i class="fas fa-check mr-1"></i>Confirm<br>Booking</div>
+            </div>
+            <div class="text-center">
+              <div class="flowchart-box flow-guest"><i class="fas fa-hiking mr-1"></i>Browse<br>Activities</div>
+              <div class="connector"></div>
+              <div class="flowchart-box flow-system text-xs"><i class="fas fa-calendar mr-1"></i>Select Date<br>& Participants</div>
+              <div class="connector"></div>
+              <div class="flowchart-box flow-guest text-xs"><i class="fas fa-credit-card mr-1"></i>Pay &<br>Confirm</div>
+            </div>
+            <div class="text-center">
+              <div class="flowchart-box flow-guest"><i class="fas fa-spa mr-1"></i>Browse<br>Spa/Events</div>
+              <div class="connector"></div>
+              <div class="flowchart-box flow-system text-xs"><i class="fas fa-clock mr-1"></i>Check<br>Availability</div>
+              <div class="connector"></div>
+              <div class="flowchart-box flow-guest text-xs"><i class="fas fa-bookmark mr-1"></i>Book<br>Service</div>
+            </div>
+            <div class="text-center">
+              <div class="flowchart-box flow-guest"><i class="fas fa-calendar-week mr-1"></i>My Perfect<br>Week</div>
+              <div class="connector"></div>
+              <div class="flowchart-box flow-system text-xs"><i class="fas fa-wand-magic-sparkles mr-1"></i>AI Suggests<br>Activities</div>
+              <div class="connector"></div>
+              <div class="flowchart-box flow-guest text-xs"><i class="fas fa-list-check mr-1"></i>Plan &<br>Book All</div>
+            </div>
+          </div>
+
+          <div class="text-center mt-4"><i class="fas fa-arrow-down text-sky-400 text-xl"></i></div>
+
+          <!-- Row 5: Post-booking -->
+          <div class="flex items-center justify-center gap-4 flex-wrap">
+            <div class="flowchart-box flow-system text-xs"><i class="fas fa-bell mr-1"></i>Booking<br>Confirmation</div>
+            <i class="fas fa-arrow-right text-slate-500"></i>
+            <div class="flowchart-box flow-guest text-xs"><i class="fas fa-list mr-1"></i>My Bookings<br>Dashboard</div>
+            <i class="fas fa-arrow-right text-slate-500"></i>
+            <div class="flowchart-box flow-guest text-xs"><i class="fas fa-face-smile mr-1"></i>Mood Check<br>& Feedback</div>
+            <i class="fas fa-arrow-right text-slate-500"></i>
+            <div class="flowchart-box flow-guest text-xs"><i class="fas fa-robot mr-1"></i>AI Chatbot<br>Assistance</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Check-in & Digital Pass Flow -->
+    <div id="flow-checkin" class="tab-content glass rounded-2xl p-8">
+      <h3 class="text-xl font-bold text-white mb-6">Check-in & OnePass Digital Pass Flow</h3>
+      <div class="overflow-x-auto">
+        <div class="min-w-[800px]">
+          <div class="flex justify-center gap-6 flex-wrap">
+            <!-- Left: Check-in -->
+            <div class="text-center">
+              <div class="flowchart-box flow-admin"><i class="fas fa-door-open mr-1"></i>Guest Arrives<br>at Front Desk</div>
+              <div class="connector"></div>
+              <div class="flowchart-box flow-admin"><i class="fas fa-id-card mr-1"></i>Admin Creates<br>Digital Pass</div>
+              <div class="connector"></div>
+              <div class="flowchart-box flow-system text-xs"><i class="fas fa-database mr-1"></i>Pass Created<br>PASS-xxx + Room + Tier</div>
+              <div class="connector"></div>
+              
+              <div class="flex gap-3 justify-center">
+                <div class="text-center">
+                  <div class="flowchart-box flow-staff text-xs"><i class="fas fa-qrcode mr-1"></i>Generate<br>QR Code</div>
+                </div>
+                <div class="text-center">
+                  <div class="flowchart-box flow-staff text-xs"><i class="fas fa-face-smile mr-1"></i>Enroll Face<br>(Optional)</div>
+                </div>
+                <div class="text-center">
+                  <div class="flowchart-box flow-staff text-xs"><i class="fas fa-wifi mr-1"></i>Encode NFC<br>Bracelet</div>
+                </div>
+              </div>
+              
+              <div class="connector"></div>
+              <div class="flowchart-box flow-guest"><i class="fas fa-hand-sparkles mr-1"></i>Guest Gets<br>Pass + PIN + Room QR</div>
+              <div class="connector"></div>
+              <div class="flowchart-box flow-guest" style="background: linear-gradient(135deg, #0d9488, #0f766e);"><i class="fas fa-star mr-1"></i>Access All Services<br>QR / Face / NFC</div>
+            </div>
+
+            <!-- Right: Pass Lifecycle -->
+            <div class="glass rounded-xl p-4 max-w-xs self-start">
+              <h4 class="font-bold text-amber-400 mb-3"><i class="fas fa-sync-alt"></i> Pass Lifecycle</h4>
+              <div class="space-y-2 text-xs">
+                <div class="flex items-center gap-2"><span class="w-3 h-3 rounded-full bg-blue-500"></span> <strong>Created</strong> - Pass generated at check-in</div>
+                <div class="flex items-center gap-2"><span class="w-3 h-3 rounded-full bg-emerald-500"></span> <strong>Active</strong> - Guest using services</div>
+                <div class="flex items-center gap-2"><span class="w-3 h-3 rounded-full bg-amber-500"></span> <strong>Face Enrolled</strong> - Biometric added (optional)</div>
+                <div class="flex items-center gap-2"><span class="w-3 h-3 rounded-full bg-purple-500"></span> <strong>NFC Encoded</strong> - Bracelet linked</div>
+                <div class="flex items-center gap-2"><span class="w-3 h-3 rounded-full bg-rose-500"></span> <strong>Deactivated</strong> - Check-out/expired</div>
+              </div>
+              <hr class="border-slate-600 my-3">
+              <h4 class="font-bold text-emerald-400 mb-2"><i class="fas fa-shield-halved"></i> Security</h4>
+              <ul class="text-xs text-slate-400 space-y-1">
+                <li>• GDPR/BIPA biometric consent</li>
+                <li>• Digital signature capture</li>
+                <li>• Auto-delete biometric data</li>
+                <li>• Property-level data isolation</li>
+                <li>• Fraud detection & alerts</li>
+                <li>• Complete audit trail</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Booking Flow -->
+    <div id="flow-booking" class="tab-content glass rounded-2xl p-8">
+      <h3 class="text-xl font-bold text-white mb-6">Universal Booking Flow</h3>
+      <div class="overflow-x-auto">
+        <div class="min-w-[700px]">
+          <!-- Step by step -->
+          <div class="flex items-center gap-3 flex-wrap justify-center">
+            <div class="flowchart-box flow-guest"><i class="fas fa-search mr-1"></i>1. Browse<br>Offerings</div>
+            <i class="fas fa-arrow-right text-sky-400 text-xl"></i>
+            <div class="flowchart-box flow-guest"><i class="fas fa-eye mr-1"></i>2. View<br>Details</div>
+            <i class="fas fa-arrow-right text-sky-400 text-xl"></i>
+            <div class="flowchart-box flow-system"><i class="fas fa-calendar-check mr-1"></i>3. Check<br>Availability</div>
+            <i class="fas fa-arrow-right text-sky-400 text-xl"></i>
+            <div class="flowchart-box flow-guest"><i class="fas fa-users mr-1"></i>4. Select Date<br>& Participants</div>
+          </div>
+          <div class="text-center my-4"><i class="fas fa-arrow-down text-sky-400 text-xl"></i></div>
+          <div class="flex items-center gap-3 flex-wrap justify-center">
+            <div class="flowchart-box flow-guest"><i class="fas fa-magic mr-1"></i>5. Auto-Fill<br>from Pass</div>
+            <i class="fas fa-arrow-right text-sky-400 text-xl"></i>
+            <div class="flowchart-box flow-guest"><i class="fas fa-credit-card mr-1"></i>6. Payment<br>Method</div>
+            <i class="fas fa-arrow-right text-sky-400 text-xl"></i>
+            <div class="flowchart-box flow-db"><i class="fas fa-database mr-1"></i>7. Save to<br>Database</div>
+            <i class="fas fa-arrow-right text-sky-400 text-xl"></i>
+            <div class="flowchart-box flow-system"><i class="fas fa-check-circle mr-1"></i>8. Confirmation<br>+ Reference</div>
+          </div>
+          <div class="text-center my-4"><i class="fas fa-arrow-down text-sky-400 text-xl"></i></div>
+          <div class="flex items-center gap-3 flex-wrap justify-center">
+            <div class="flowchart-box flow-vendor"><i class="fas fa-bell mr-1"></i>9. Vendor<br>Notification</div>
+            <i class="fas fa-arrow-right text-emerald-400 text-xl"></i>
+            <div class="flowchart-box flow-vendor"><i class="fas fa-check mr-1"></i>10. Vendor<br>Confirms</div>
+            <i class="fas fa-arrow-right text-emerald-400 text-xl"></i>
+            <div class="flowchart-box flow-guest"><i class="fas fa-receipt mr-1"></i>11. Guest Gets<br>Confirmation</div>
+            <i class="fas fa-arrow-right text-sky-400 text-xl"></i>
+            <div class="flowchart-box flow-guest"><i class="fas fa-star mr-1"></i>12. Attend &<br>Rate</div>
+          </div>
+
+          <!-- Booking Types -->
+          <div class="mt-8 grid grid-cols-4 gap-3">
+            <div class="glass rounded-lg p-3 text-center text-xs">
+              <i class="fas fa-hiking text-sky-400 text-2xl mb-2"></i>
+              <div class="font-bold text-white">Activity Booking</div>
+              <div class="text-slate-400">Vendor activities, excursions</div>
+            </div>
+            <div class="glass rounded-lg p-3 text-center text-xs">
+              <i class="fas fa-utensils text-emerald-400 text-2xl mb-2"></i>
+              <div class="font-bold text-white">Restaurant Reservation</div>
+              <div class="text-slate-400">Table booking, waitlist</div>
+            </div>
+            <div class="glass rounded-lg p-3 text-center text-xs">
+              <i class="fas fa-umbrella-beach text-amber-400 text-2xl mb-2"></i>
+              <div class="font-bold text-white">Beach Booking</div>
+              <div class="text-slate-400">Chairs, cabanas, zones</div>
+            </div>
+            <div class="glass rounded-lg p-3 text-center text-xs">
+              <i class="fas fa-spa text-purple-400 text-2xl mb-2"></i>
+              <div class="font-bold text-white">Spa / Event</div>
+              <div class="text-slate-400">Treatments, special events</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Admin Workflow -->
+    <div id="flow-admin" class="tab-content glass rounded-2xl p-8">
+      <h3 class="text-xl font-bold text-white mb-6">Admin Management Workflow</h3>
+      <div class="grid md:grid-cols-2 gap-6">
+        <div>
+          <h4 class="font-bold text-purple-400 mb-3"><i class="fas fa-cog"></i> Property Setup</h4>
+          <div class="space-y-2">
+            <div class="flex items-center gap-2"><span class="w-6 h-6 rounded-full bg-purple-500/30 flex items-center justify-center text-xs text-purple-300 font-bold">1</span><span class="text-sm">Login → Admin Dashboard</span></div>
+            <div class="flex items-center gap-2"><span class="w-6 h-6 rounded-full bg-purple-500/30 flex items-center justify-center text-xs text-purple-300 font-bold">2</span><span class="text-sm">Configure Property Settings (name, colors, logo)</span></div>
+            <div class="flex items-center gap-2"><span class="w-6 h-6 rounded-full bg-purple-500/30 flex items-center justify-center text-xs text-purple-300 font-bold">3</span><span class="text-sm">Add Rooms & Generate QR Codes</span></div>
+            <div class="flex items-center gap-2"><span class="w-6 h-6 rounded-full bg-purple-500/30 flex items-center justify-center text-xs text-purple-300 font-bold">4</span><span class="text-sm">Create Hotel Offerings (Restaurants, Spa, Events)</span></div>
+            <div class="flex items-center gap-2"><span class="w-6 h-6 rounded-full bg-purple-500/30 flex items-center justify-center text-xs text-purple-300 font-bold">5</span><span class="text-sm">Set up All-Inclusive Tiers & Benefits</span></div>
+            <div class="flex items-center gap-2"><span class="w-6 h-6 rounded-full bg-purple-500/30 flex items-center justify-center text-xs text-purple-300 font-bold">6</span><span class="text-sm">Configure AI Chatbot Knowledge Base</span></div>
+            <div class="flex items-center gap-2"><span class="w-6 h-6 rounded-full bg-purple-500/30 flex items-center justify-center text-xs text-purple-300 font-bold">7</span><span class="text-sm">Design Beach Zones & Restaurant Floor Plans</span></div>
+            <div class="flex items-center gap-2"><span class="w-6 h-6 rounded-full bg-purple-500/30 flex items-center justify-center text-xs text-purple-300 font-bold">8</span><span class="text-sm">Build Custom Sections & Info Pages</span></div>
+            <div class="flex items-center gap-2"><span class="w-6 h-6 rounded-full bg-purple-500/30 flex items-center justify-center text-xs text-purple-300 font-bold">9</span><span class="text-sm">Upload & AI-Translate Restaurant Menus</span></div>
+          </div>
+        </div>
+        <div>
+          <h4 class="font-bold text-amber-400 mb-3"><i class="fas fa-tasks"></i> Daily Operations</h4>
+          <div class="space-y-2">
+            <div class="flex items-center gap-2"><span class="w-6 h-6 rounded-full bg-amber-500/30 flex items-center justify-center text-xs text-amber-300 font-bold">1</span><span class="text-sm">Review Front Desk Feed (arrivals, bookings, alerts)</span></div>
+            <div class="flex items-center gap-2"><span class="w-6 h-6 rounded-full bg-amber-500/30 flex items-center justify-center text-xs text-amber-300 font-bold">2</span><span class="text-sm">Create Digital Passes for check-in guests</span></div>
+            <div class="flex items-center gap-2"><span class="w-6 h-6 rounded-full bg-amber-500/30 flex items-center justify-center text-xs text-amber-300 font-bold">3</span><span class="text-sm">Monitor restaurant reservations & waitlist</span></div>
+            <div class="flex items-center gap-2"><span class="w-6 h-6 rounded-full bg-amber-500/30 flex items-center justify-center text-xs text-amber-300 font-bold">4</span><span class="text-sm">Track beach occupancy (traffic light system)</span></div>
+            <div class="flex items-center gap-2"><span class="w-6 h-6 rounded-full bg-amber-500/30 flex items-center justify-center text-xs text-amber-300 font-bold">5</span><span class="text-sm">Review mood checks & respond to feedback</span></div>
+            <div class="flex items-center gap-2"><span class="w-6 h-6 rounded-full bg-amber-500/30 flex items-center justify-center text-xs text-amber-300 font-bold">6</span><span class="text-sm">Monitor chatbot analytics & top questions</span></div>
+            <div class="flex items-center gap-2"><span class="w-6 h-6 rounded-full bg-amber-500/30 flex items-center justify-center text-xs text-amber-300 font-bold">7</span><span class="text-sm">Check fraud alerts & verification analytics</span></div>
+            <div class="flex items-center gap-2"><span class="w-6 h-6 rounded-full bg-amber-500/30 flex items-center justify-center text-xs text-amber-300 font-bold">8</span><span class="text-sm">Manage vendor bookings & confirmations</span></div>
+            <div class="flex items-center gap-2"><span class="w-6 h-6 rounded-full bg-amber-500/30 flex items-center justify-center text-xs text-amber-300 font-bold">9</span><span class="text-sm">View revenue analytics & booking trends</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tri-Method Verification -->
+    <div id="flow-verification" class="tab-content glass rounded-2xl p-8">
+      <h3 class="text-xl font-bold text-white mb-6">OnePass Tri-Method Verification Flow</h3>
+      <div class="overflow-x-auto">
+        <div class="min-w-[700px]">
+          <div class="text-center mb-4">
+            <div class="flowchart-box flow-guest inline-block"><i class="fas fa-user mr-1"></i>Guest Approaches Venue<br><span class="text-xs opacity-75">(Restaurant, Pool, Beach, Bar)</span></div>
+          </div>
+          <div class="text-center mb-4"><i class="fas fa-arrow-down text-sky-400 text-xl"></i></div>
+          <div class="text-center text-white font-bold mb-4">Staff Selects Verification Method</div>
+
+          <div class="grid grid-cols-3 gap-6 mb-4">
+            <!-- QR -->
+            <div class="text-center">
+              <div class="flowchart-box flow-guest mb-2"><i class="fas fa-qrcode mr-1"></i>Method 1: QR Code</div>
+              <div class="connector"></div>
+              <div class="flowchart-box flow-staff text-xs">Staff scans guest's<br>phone QR code</div>
+              <div class="connector"></div>
+              <div class="flowchart-box flow-system text-xs">API: /staff/verify-pass<br>Decode → Lookup → Validate</div>
+            </div>
+            <!-- Face -->
+            <div class="text-center">
+              <div class="flowchart-box flow-guest mb-2" style="background: linear-gradient(135deg, #ec4899, #be185d);"><i class="fas fa-face-smile mr-1"></i>Method 2: Face Scan</div>
+              <div class="connector"></div>
+              <div class="flowchart-box flow-staff text-xs">Camera captures<br>guest face</div>
+              <div class="connector"></div>
+              <div class="flowchart-box flow-system text-xs">API: /staff/identify-face<br>Compare → Match → Verify</div>
+            </div>
+            <!-- NFC -->
+            <div class="text-center">
+              <div class="flowchart-box flow-guest mb-2" style="background: linear-gradient(135deg, #6366f1, #4338ca);"><i class="fas fa-wifi mr-1"></i>Method 3: NFC Tap</div>
+              <div class="connector"></div>
+              <div class="flowchart-box flow-staff text-xs">Guest taps bracelet<br>on NFC reader</div>
+              <div class="connector"></div>
+              <div class="flowchart-box flow-system text-xs">API: /staff/verify-nfc<br>Read → Decode → Validate</div>
+            </div>
+          </div>
+
+          <div class="text-center mb-4"><i class="fas fa-arrow-down text-emerald-400 text-2xl"></i></div>
+
+          <div class="flex items-center justify-center gap-4">
+            <div class="flowchart-box flow-system"><i class="fas fa-check-circle mr-1"></i>Pass Validated<br><span class="text-xs opacity-75">Tier, Benefits, Validity</span></div>
+            <i class="fas fa-arrow-right text-emerald-400 text-xl"></i>
+            <div class="flowchart-box" style="background: linear-gradient(135deg, #10b981, #059669); color: white;"><i class="fas fa-door-open mr-1"></i>ACCESS GRANTED<br><span class="text-xs opacity-75">+ Log to Analytics</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Data Flow -->
+    <div id="flow-data" class="tab-content glass rounded-2xl p-8">
+      <h3 class="text-xl font-bold text-white mb-6">Data Flow & Multi-Tenancy Architecture</h3>
+      <div class="grid md:grid-cols-2 gap-6">
+        <div>
+          <h4 class="font-bold text-rose-400 mb-3"><i class="fas fa-database"></i> Data Isolation Model</h4>
+          <div class="space-y-3">
+            <div class="glass rounded-lg p-3 border border-rose-500/20">
+              <div class="font-bold text-sm text-white">Property-Level Isolation</div>
+              <div class="text-xs text-slate-400 mt-1">Every query filters by property_id. Hotels never see each other's data.</div>
+            </div>
+            <div class="glass rounded-lg p-3 border border-amber-500/20">
+              <div class="font-bold text-sm text-white">Vendor-Property Junction</div>
+              <div class="text-xs text-slate-400 mt-1">vendor_properties table links vendors to hotels. Activities only show at linked properties.</div>
+            </div>
+            <div class="glass rounded-lg p-3 border border-emerald-500/20">
+              <div class="font-bold text-sm text-white">Session-Based Guest Tracking</div>
+              <div class="text-xs text-slate-400 mt-1">Guests tracked via session tokens + digital pass references. 24h auto-expiry.</div>
+            </div>
+            <div class="glass rounded-lg p-3 border border-purple-500/20">
+              <div class="font-bold text-sm text-white">Role-Based Access Control</div>
+              <div class="text-xs text-slate-400 mt-1">Users have roles (admin, staff, vendor) with granular permissions per resource.</div>
+            </div>
+          </div>
+        </div>
+        <div>
+          <h4 class="font-bold text-sky-400 mb-3"><i class="fas fa-exchange-alt"></i> External Integrations</h4>
+          <div class="space-y-3">
+            <div class="glass rounded-lg p-3 border border-sky-500/20">
+              <div class="font-bold text-sm text-white"><i class="fas fa-brain text-sky-400 mr-1"></i>OpenAI GPT-4</div>
+              <div class="text-xs text-slate-400 mt-1">AI chatbot, menu OCR, content translation (28+ languages), proofreading, insights generation</div>
+            </div>
+            <div class="glass rounded-lg p-3 border border-emerald-500/20">
+              <div class="font-bold text-sm text-white"><i class="fas fa-microphone text-emerald-400 mr-1"></i>Voice API (Whisper)</div>
+              <div class="text-xs text-slate-400 mt-1">Voice transcription for chatbot voice input and text-to-speech synthesis</div>
+            </div>
+            <div class="glass rounded-lg p-3 border border-amber-500/20">
+              <div class="font-bold text-sm text-white"><i class="fas fa-id-card text-amber-400 mr-1"></i>Web NFC API</div>
+              <div class="text-xs text-slate-400 mt-1">Browser-native NFC for encoding/reading wristbands (Android Chrome)</div>
+            </div>
+            <div class="glass rounded-lg p-3 border border-purple-500/20">
+              <div class="font-bold text-sm text-white"><i class="fas fa-camera text-purple-400 mr-1"></i>Canvas/Media API</div>
+              <div class="text-xs text-slate-400 mt-1">Face capture, floor plan design, beach map visualization</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Section 4: Key Features -->
+<section id="features" class="scroll-section py-12 px-6">
+  <div class="max-w-7xl mx-auto">
+    <h2 class="text-3xl font-bold mb-8 flex items-center gap-3">
+      <i class="fas fa-star text-amber-400"></i>
+      <span class="gradient-text">Key Features Deep Dive</span>
+    </h2>
+
+    <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-5">
+      <!-- Feature 1 -->
+      <div class="glass rounded-2xl p-5 section-card">
+        <div class="flex items-center gap-3 mb-3">
+          <div class="w-10 h-10 rounded-lg bg-sky-500/20 flex items-center justify-center"><i class="fas fa-id-card text-sky-400"></i></div>
+          <h3 class="font-bold text-white text-sm">OnePass Tri-Method Digital Pass</h3>
+        </div>
+        <p class="text-xs text-slate-400 leading-relaxed">World's most flexible all-inclusive verification: QR Code + Facial Recognition + NFC Bracelet. Guests choose their preferred method. Zero forced biometrics. GDPR/BIPA compliant with digital consent signatures and auto-delete.</p>
+        <div class="flex gap-1 mt-3 flex-wrap">
+          <span class="px-2 py-0.5 text-[10px] rounded bg-sky-500/20 text-sky-300">QR</span>
+          <span class="px-2 py-0.5 text-[10px] rounded bg-pink-500/20 text-pink-300">Face</span>
+          <span class="px-2 py-0.5 text-[10px] rounded bg-purple-500/20 text-purple-300">NFC</span>
+          <span class="px-2 py-0.5 text-[10px] rounded bg-emerald-500/20 text-emerald-300">GDPR</span>
+        </div>
+      </div>
+
+      <!-- Feature 2 -->
+      <div class="glass rounded-2xl p-5 section-card">
+        <div class="flex items-center gap-3 mb-3">
+          <div class="w-10 h-10 rounded-lg bg-emerald-500/20 flex items-center justify-center"><i class="fas fa-utensils text-emerald-400"></i></div>
+          <h3 class="font-bold text-white text-sm">Restaurant Management System</h3>
+        </div>
+        <p class="text-xs text-slate-400 leading-relaxed">Complete restaurant ops: interactive floor plan designer with Canvas API, table booking, waitlist with notifications, AI menu OCR & translation (28+ languages), structured menu builder, occupancy tracking, guest dining sessions, room service.</p>
+        <div class="flex gap-1 mt-3 flex-wrap">
+          <span class="px-2 py-0.5 text-[10px] rounded bg-emerald-500/20 text-emerald-300">Floor Plan</span>
+          <span class="px-2 py-0.5 text-[10px] rounded bg-amber-500/20 text-amber-300">Waitlist</span>
+          <span class="px-2 py-0.5 text-[10px] rounded bg-sky-500/20 text-sky-300">Menu OCR</span>
+          <span class="px-2 py-0.5 text-[10px] rounded bg-purple-500/20 text-purple-300">Multilingual</span>
+        </div>
+      </div>
+
+      <!-- Feature 3 -->
+      <div class="glass rounded-2xl p-5 section-card">
+        <div class="flex items-center gap-3 mb-3">
+          <div class="w-10 h-10 rounded-lg bg-amber-500/20 flex items-center justify-center"><i class="fas fa-umbrella-beach text-amber-400"></i></div>
+          <h3 class="font-bold text-white text-sm">Beach Booking System</h3>
+        </div>
+        <p class="text-xs text-slate-400 leading-relaxed">Full beach management: zone visualization with overlays, spot booking (chairs/cabanas/VIP), live occupancy traffic light, check-in/check-out tracking, no-show management, peak hours analytics, revenue dashboard, map designer.</p>
+        <div class="flex gap-1 mt-3 flex-wrap">
+          <span class="px-2 py-0.5 text-[10px] rounded bg-amber-500/20 text-amber-300">Zones</span>
+          <span class="px-2 py-0.5 text-[10px] rounded bg-emerald-500/20 text-emerald-300">Live Occupancy</span>
+          <span class="px-2 py-0.5 text-[10px] rounded bg-sky-500/20 text-sky-300">Analytics</span>
+          <span class="px-2 py-0.5 text-[10px] rounded bg-rose-500/20 text-rose-300">Map</span>
+        </div>
+      </div>
+
+      <!-- Feature 4 -->
+      <div class="glass rounded-2xl p-5 section-card">
+        <div class="flex items-center gap-3 mb-3">
+          <div class="w-10 h-10 rounded-lg bg-purple-500/20 flex items-center justify-center"><i class="fas fa-robot text-purple-400"></i></div>
+          <h3 class="font-bold text-white text-sm">AI RAG Chatbot</h3>
+        </div>
+        <p class="text-xs text-slate-400 leading-relaxed">RAG-powered chatbot with hotel knowledge base sync, voice input/output, multilingual support, guest session awareness (knows tier & benefits), branding customization, chat analytics, feedback system, and document management.</p>
+        <div class="flex gap-1 mt-3 flex-wrap">
+          <span class="px-2 py-0.5 text-[10px] rounded bg-purple-500/20 text-purple-300">RAG</span>
+          <span class="px-2 py-0.5 text-[10px] rounded bg-sky-500/20 text-sky-300">Voice</span>
+          <span class="px-2 py-0.5 text-[10px] rounded bg-emerald-500/20 text-emerald-300">GPT-4</span>
+          <span class="px-2 py-0.5 text-[10px] rounded bg-amber-500/20 text-amber-300">Analytics</span>
+        </div>
+      </div>
+
+      <!-- Feature 5 -->
+      <div class="glass rounded-2xl p-5 section-card">
+        <div class="flex items-center gap-3 mb-3">
+          <div class="w-10 h-10 rounded-lg bg-rose-500/20 flex items-center justify-center"><i class="fas fa-crown text-rose-400"></i></div>
+          <h3 class="font-bold text-white text-sm">All-Inclusive Tier System</h3>
+        </div>
+        <p class="text-xs text-slate-400 leading-relaxed">Complete tier management: Basic/Premium/Ultra tiers with granular benefit control per category (Dining, Drinks, Recreation, Services, Amenities). Multi-venue linking, quantity limits, time restrictions, benefit templates, upgrade pricing, AI translations.</p>
+        <div class="flex gap-1 mt-3 flex-wrap">
+          <span class="px-2 py-0.5 text-[10px] rounded bg-rose-500/20 text-rose-300">Tiers</span>
+          <span class="px-2 py-0.5 text-[10px] rounded bg-purple-500/20 text-purple-300">Benefits</span>
+          <span class="px-2 py-0.5 text-[10px] rounded bg-amber-500/20 text-amber-300">Venues</span>
+          <span class="px-2 py-0.5 text-[10px] rounded bg-sky-500/20 text-sky-300">Templates</span>
+        </div>
+      </div>
+
+      <!-- Feature 6 -->
+      <div class="glass rounded-2xl p-5 section-card">
+        <div class="flex items-center gap-3 mb-3">
+          <div class="w-10 h-10 rounded-lg bg-teal-500/20 flex items-center justify-center"><i class="fas fa-calendar-week text-teal-400"></i></div>
+          <h3 class="font-bold text-white text-sm">My Perfect Week Planner</h3>
+        </div>
+        <p class="text-xs text-slate-400 leading-relaxed">Interactive timeline planner: 30+ half-hour slots per day, AI-powered suggestions, restaurant availability integration, visual meal period indicators, hover-to-add, auto-calculated end times, status tracking (Planned/Needs Booking/Confirmed).</p>
+        <div class="flex gap-1 mt-3 flex-wrap">
+          <span class="px-2 py-0.5 text-[10px] rounded bg-teal-500/20 text-teal-300">Timeline</span>
+          <span class="px-2 py-0.5 text-[10px] rounded bg-purple-500/20 text-purple-300">AI Suggest</span>
+          <span class="px-2 py-0.5 text-[10px] rounded bg-amber-500/20 text-amber-300">Auto-book</span>
+        </div>
+      </div>
+
+      <!-- Feature 7 -->
+      <div class="glass rounded-2xl p-5 section-card">
+        <div class="flex items-center gap-3 mb-3">
+          <div class="w-10 h-10 rounded-lg bg-pink-500/20 flex items-center justify-center"><i class="fas fa-face-smile text-pink-400"></i></div>
+          <h3 class="font-bold text-white text-sm">Mood Check & Feedback</h3>
+        </div>
+        <p class="text-xs text-slate-400 leading-relaxed">"Save My Stay" system: proactive mood checks to intercept negative reviews, custom feedback forms, submission analytics, AI-generated insights, admin response workflow, mood statistics dashboard. Turns complaints into resolutions.</p>
+        <div class="flex gap-1 mt-3 flex-wrap">
+          <span class="px-2 py-0.5 text-[10px] rounded bg-pink-500/20 text-pink-300">Mood</span>
+          <span class="px-2 py-0.5 text-[10px] rounded bg-emerald-500/20 text-emerald-300">Feedback</span>
+          <span class="px-2 py-0.5 text-[10px] rounded bg-purple-500/20 text-purple-300">AI Insights</span>
+        </div>
+      </div>
+
+      <!-- Feature 8 -->
+      <div class="glass rounded-2xl p-5 section-card">
+        <div class="flex items-center gap-3 mb-3">
+          <div class="w-10 h-10 rounded-lg bg-indigo-500/20 flex items-center justify-center"><i class="fas fa-language text-indigo-400"></i></div>
+          <h3 class="font-bold text-white text-sm">Multilingual System (28+ Languages)</h3>
+        </div>
+        <p class="text-xs text-slate-400 leading-relaxed">AI-powered translations for everything: activities, hotel offerings, custom sections, restaurant menus, tier benefits, chatbot responses, beach settings, taglines. Supports EN, AR, FR, DE, ES, ZH, JA, KO, RU, and 20+ more via OpenAI.</p>
+        <div class="flex gap-1 mt-3 flex-wrap">
+          <span class="px-2 py-0.5 text-[10px] rounded bg-indigo-500/20 text-indigo-300">28+ Languages</span>
+          <span class="px-2 py-0.5 text-[10px] rounded bg-sky-500/20 text-sky-300">AI Translation</span>
+          <span class="px-2 py-0.5 text-[10px] rounded bg-amber-500/20 text-amber-300">RTL Support</span>
+        </div>
+      </div>
+
+      <!-- Feature 9 -->
+      <div class="glass rounded-2xl p-5 section-card">
+        <div class="flex items-center gap-3 mb-3">
+          <div class="w-10 h-10 rounded-lg bg-cyan-500/20 flex items-center justify-center"><i class="fas fa-building text-cyan-400"></i></div>
+          <h3 class="font-bold text-white text-sm">Multi-Tenant SaaS Platform</h3>
+        </div>
+        <p class="text-xs text-slate-400 leading-relaxed">SuperAdmin manages multiple hotels: property creation, subscription plans, feature toggling, platform analytics, blog CMS, mobile showcase, support tickets, live chat, user management. Each hotel is completely isolated with custom branding.</p>
+        <div class="flex gap-1 mt-3 flex-wrap">
+          <span class="px-2 py-0.5 text-[10px] rounded bg-cyan-500/20 text-cyan-300">Multi-Tenant</span>
+          <span class="px-2 py-0.5 text-[10px] rounded bg-emerald-500/20 text-emerald-300">SaaS</span>
+          <span class="px-2 py-0.5 text-[10px] rounded bg-purple-500/20 text-purple-300">Subscriptions</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Section 5: Database Schema -->
+<section id="database" class="scroll-section py-12 px-6">
+  <div class="max-w-7xl mx-auto">
+    <h2 class="text-3xl font-bold mb-8 flex items-center gap-3">
+      <i class="fas fa-database text-rose-400"></i>
+      <span class="gradient-text">Database Schema Map</span>
+    </h2>
+
+    <div class="grid md:grid-cols-4 gap-4">
+      <div class="glass rounded-xl p-4">
+        <h4 class="font-bold text-sky-400 text-sm mb-3"><i class="fas fa-hotel mr-1"></i>Core Tables</h4>
+        <ul class="text-xs space-y-1.5 text-slate-300">
+          <li class="flex items-center gap-1"><span class="text-sky-400">●</span> properties</li>
+          <li class="flex items-center gap-1"><span class="text-sky-400">●</span> rooms</li>
+          <li class="flex items-center gap-1"><span class="text-sky-400">●</span> guests</li>
+          <li class="flex items-center gap-1"><span class="text-sky-400">●</span> users (admin/staff)</li>
+          <li class="flex items-center gap-1"><span class="text-sky-400">●</span> categories</li>
+          <li class="flex items-center gap-1"><span class="text-sky-400">●</span> analytics_events</li>
+        </ul>
+      </div>
+      <div class="glass rounded-xl p-4">
+        <h4 class="font-bold text-emerald-400 text-sm mb-3"><i class="fas fa-store mr-1"></i>Vendor & Activities</h4>
+        <ul class="text-xs space-y-1.5 text-slate-300">
+          <li class="flex items-center gap-1"><span class="text-emerald-400">●</span> vendors</li>
+          <li class="flex items-center gap-1"><span class="text-emerald-400">●</span> vendor_properties</li>
+          <li class="flex items-center gap-1"><span class="text-emerald-400">●</span> activities</li>
+          <li class="flex items-center gap-1"><span class="text-emerald-400">●</span> availability_schedule</li>
+          <li class="flex items-center gap-1"><span class="text-emerald-400">●</span> bookings</li>
+          <li class="flex items-center gap-1"><span class="text-emerald-400">●</span> payments</li>
+          <li class="flex items-center gap-1"><span class="text-emerald-400">●</span> waivers</li>
+        </ul>
+      </div>
+      <div class="glass rounded-xl p-4">
+        <h4 class="font-bold text-purple-400 text-sm mb-3"><i class="fas fa-utensils mr-1"></i>Hotel & Restaurant</h4>
+        <ul class="text-xs space-y-1.5 text-slate-300">
+          <li class="flex items-center gap-1"><span class="text-purple-400">●</span> hotel_offerings</li>
+          <li class="flex items-center gap-1"><span class="text-purple-400">●</span> offering_schedule</li>
+          <li class="flex items-center gap-1"><span class="text-purple-400">●</span> offering_bookings</li>
+          <li class="flex items-center gap-1"><span class="text-purple-400">●</span> restaurant_tables</li>
+          <li class="flex items-center gap-1"><span class="text-purple-400">●</span> restaurant_reservations</li>
+          <li class="flex items-center gap-1"><span class="text-purple-400">●</span> restaurant_menus</li>
+          <li class="flex items-center gap-1"><span class="text-purple-400">●</span> menu_categories</li>
+          <li class="flex items-center gap-1"><span class="text-purple-400">●</span> menu_items</li>
+          <li class="flex items-center gap-1"><span class="text-purple-400">●</span> floor_plan_elements</li>
+          <li class="flex items-center gap-1"><span class="text-purple-400">●</span> restaurant_walls</li>
+          <li class="flex items-center gap-1"><span class="text-purple-400">●</span> guest_dining_sessions</li>
+          <li class="flex items-center gap-1"><span class="text-purple-400">●</span> waitlist</li>
+        </ul>
+      </div>
+      <div class="glass rounded-xl p-4">
+        <h4 class="font-bold text-amber-400 text-sm mb-3"><i class="fas fa-id-card mr-1"></i>Digital Pass & Beach</h4>
+        <ul class="text-xs space-y-1.5 text-slate-300">
+          <li class="flex items-center gap-1"><span class="text-amber-400">●</span> digital_passes</li>
+          <li class="flex items-center gap-1"><span class="text-amber-400">●</span> all_inclusive_tiers</li>
+          <li class="flex items-center gap-1"><span class="text-amber-400">●</span> tier_benefits</li>
+          <li class="flex items-center gap-1"><span class="text-amber-400">●</span> benefit_venues</li>
+          <li class="flex items-center gap-1"><span class="text-amber-400">●</span> biometric_consent</li>
+          <li class="flex items-center gap-1"><span class="text-amber-400">●</span> nfc_encodings</li>
+          <li class="flex items-center gap-1"><span class="text-amber-400">●</span> beach_spots</li>
+          <li class="flex items-center gap-1"><span class="text-amber-400">●</span> beach_bookings</li>
+          <li class="flex items-center gap-1"><span class="text-amber-400">●</span> beach_zone_overlays</li>
+          <li class="flex items-center gap-1"><span class="text-amber-400">●</span> beach_settings</li>
+          <li class="flex items-center gap-1"><span class="text-amber-400">●</span> mood_checks</li>
+          <li class="flex items-center gap-1"><span class="text-amber-400">●</span> feedback_forms</li>
+          <li class="flex items-center gap-1"><span class="text-amber-400">●</span> chatbot_documents</li>
+          <li class="flex items-center gap-1"><span class="text-amber-400">●</span> my_perfect_week_items</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Section 6: Enhancement Suggestions -->
+<section id="enhancements" class="scroll-section py-12 px-6">
+  <div class="max-w-7xl mx-auto">
+    <h2 class="text-3xl font-bold mb-4 flex items-center gap-3">
+      <i class="fas fa-rocket text-sky-400"></i>
+      <span class="gradient-text">Enhancement Roadmap: The Best Hotel System Ever</span>
+    </h2>
+    <p class="text-slate-400 mb-8 text-sm">30 strategic enhancements organized by priority to transform this into the ultimate hotel management platform.</p>
+
+    <!-- Priority Legend -->
+    <div class="flex gap-4 mb-6 flex-wrap">
+      <div class="flex items-center gap-2 text-xs"><span class="w-3 h-3 rounded bg-red-500"></span> <strong class="text-red-400">CRITICAL</strong> - Architecture/Security</div>
+      <div class="flex items-center gap-2 text-xs"><span class="w-3 h-3 rounded bg-amber-500"></span> <strong class="text-amber-400">HIGH</strong> - Major Feature Gaps</div>
+      <div class="flex items-center gap-2 text-xs"><span class="w-3 h-3 rounded bg-blue-500"></span> <strong class="text-blue-400">MEDIUM</strong> - UX & Polish</div>
+      <div class="flex items-center gap-2 text-xs"><span class="w-3 h-3 rounded bg-emerald-500"></span> <strong class="text-emerald-400">NICE-TO-HAVE</strong> - Competitive Edge</div>
+    </div>
+
+    <!-- CRITICAL -->
+    <h3 class="text-lg font-bold text-red-400 mb-4 mt-8"><i class="fas fa-exclamation-triangle mr-2"></i>CRITICAL - Architecture & Security (Fix First)</h3>
+    <div class="space-y-3 mb-8">
+      
+      <div class="enhancement-card priority-critical glass rounded-xl p-5">
+        <div class="flex items-start justify-between">
+          <div>
+            <h4 class="font-bold text-white flex items-center gap-2"><span class="px-2 py-0.5 bg-red-500/20 text-red-400 rounded text-xs">1</span> Break Up the Monolith (66K Lines!)</h4>
+            <p class="text-sm text-slate-400 mt-1">The entire backend is a SINGLE 66,503-line file (<code class="text-sky-300">src/index.tsx</code>). This is the #1 issue. Split into modular route files using Hono's route grouping:</p>
+            <div class="mt-2 text-xs text-slate-500 font-mono bg-slate-800/50 rounded p-2">
+              src/routes/guest.ts, src/routes/admin.ts, src/routes/vendor.ts, src/routes/staff.ts,<br>
+              src/routes/restaurant.ts, src/routes/beach.ts, src/routes/chatbot.ts, src/routes/onepass.ts<br>
+              src/middleware/auth.ts, src/middleware/permissions.ts<br>
+              src/services/ai.ts, src/services/booking.ts, src/db/queries.ts
+            </div>
+          </div>
+          <span class="px-2 py-1 bg-red-500/20 text-red-400 rounded text-xs whitespace-nowrap">Effort: High</span>
+        </div>
+      </div>
+
+      <div class="enhancement-card priority-critical glass rounded-xl p-5">
+        <div class="flex items-start justify-between">
+          <div>
+            <h4 class="font-bold text-white flex items-center gap-2"><span class="px-2 py-0.5 bg-red-500/20 text-red-400 rounded text-xs">2</span> Implement Proper Authentication & Password Hashing</h4>
+            <p class="text-sm text-slate-400 mt-1">Passwords appear to be stored as plain text hashes without bcrypt/argon2. Add JWT/session tokens with proper refresh flow, CSRF protection, rate limiting on login endpoints, and account lockout after failed attempts.</p>
+          </div>
+          <span class="px-2 py-1 bg-red-500/20 text-red-400 rounded text-xs whitespace-nowrap">Effort: Medium</span>
+        </div>
+      </div>
+
+      <div class="enhancement-card priority-critical glass rounded-xl p-5">
+        <div class="flex items-start justify-between">
+          <div>
+            <h4 class="font-bold text-white flex items-center gap-2"><span class="px-2 py-0.5 bg-red-500/20 text-red-400 rounded text-xs">3</span> Add Input Validation & SQL Injection Protection</h4>
+            <p class="text-sm text-slate-400 mt-1">Add Zod schema validation on ALL API inputs. While D1 prepared statements help, validate data types, lengths, and formats. Add request body size limits. Sanitize HTML in user-generated content to prevent XSS.</p>
+          </div>
+          <span class="px-2 py-1 bg-red-500/20 text-red-400 rounded text-xs whitespace-nowrap">Effort: Medium</span>
+        </div>
+      </div>
+
+      <div class="enhancement-card priority-critical glass rounded-xl p-5">
+        <div class="flex items-start justify-between">
+          <div>
+            <h4 class="font-bold text-white flex items-center gap-2"><span class="px-2 py-0.5 bg-red-500/20 text-red-400 rounded text-xs">4</span> Add Automated Testing Suite</h4>
+            <p class="text-sm text-slate-400 mt-1">Zero test files exist. Add Vitest for unit tests, API integration tests with Miniflare (CF local), and E2E tests with Playwright. Aim for 80%+ coverage on critical paths (bookings, payments, auth).</p>
+          </div>
+          <span class="px-2 py-1 bg-red-500/20 text-red-400 rounded text-xs whitespace-nowrap">Effort: High</span>
+        </div>
+      </div>
+
+      <div class="enhancement-card priority-critical glass rounded-xl p-5">
+        <div class="flex items-start justify-between">
+          <div>
+            <h4 class="font-bold text-white flex items-center gap-2"><span class="px-2 py-0.5 bg-red-500/20 text-red-400 rounded text-xs">5</span> Add Error Handling & Logging Infrastructure</h4>
+            <p class="text-sm text-slate-400 mt-1">Add global error middleware, structured logging (JSON format), Sentry/LogFlare integration for error tracking, and proper HTTP status codes. Current error handling is inconsistent across routes.</p>
+          </div>
+          <span class="px-2 py-1 bg-red-500/20 text-red-400 rounded text-xs whitespace-nowrap">Effort: Medium</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- HIGH PRIORITY -->
+    <h3 class="text-lg font-bold text-amber-400 mb-4 mt-8"><i class="fas fa-bolt mr-2"></i>HIGH - Major Feature Enhancements</h3>
+    <div class="space-y-3 mb-8">
+      
+      <div class="enhancement-card priority-high glass rounded-xl p-5">
+        <div class="flex items-start justify-between">
+          <div>
+            <h4 class="font-bold text-white flex items-center gap-2"><span class="px-2 py-0.5 bg-amber-500/20 text-amber-400 rounded text-xs">6</span> Real Payment Gateway Integration</h4>
+            <p class="text-sm text-slate-400 mt-1">Integrate Stripe/PayPal for actual payment processing. Add payment intents, refund handling, invoice generation, currency conversion, and PCI DSS compliance. Currently payments are simulated with status fields only.</p>
+          </div>
+          <span class="px-2 py-1 bg-amber-500/20 text-amber-400 rounded text-xs whitespace-nowrap">Effort: High</span>
+        </div>
+      </div>
+
+      <div class="enhancement-card priority-high glass rounded-xl p-5">
+        <div class="flex items-start justify-between">
+          <div>
+            <h4 class="font-bold text-white flex items-center gap-2"><span class="px-2 py-0.5 bg-amber-500/20 text-amber-400 rounded text-xs">7</span> Email/SMS Notification System</h4>
+            <p class="text-sm text-slate-400 mt-1">Add Resend/SendGrid for transactional emails and Twilio for SMS: booking confirmations, check-in reminders, waitlist notifications, mood check triggers, payment receipts, and daily digest for admins.</p>
+          </div>
+          <span class="px-2 py-1 bg-amber-500/20 text-amber-400 rounded text-xs whitespace-nowrap">Effort: Medium</span>
+        </div>
+      </div>
+
+      <div class="enhancement-card priority-high glass rounded-xl p-5">
+        <div class="flex items-start justify-between">
+          <div>
+            <h4 class="font-bold text-white flex items-center gap-2"><span class="px-2 py-0.5 bg-amber-500/20 text-amber-400 rounded text-xs">8</span> Real-Time WebSocket Updates</h4>
+            <p class="text-sm text-slate-400 mt-1">Add Cloudflare Durable Objects for real-time: live beach occupancy updates, restaurant waitlist position, booking confirmations, staff notifications, admin dashboard live feed. Replace polling with push.</p>
+          </div>
+          <span class="px-2 py-1 bg-amber-500/20 text-amber-400 rounded text-xs whitespace-nowrap">Effort: High</span>
+        </div>
+      </div>
+
+      <div class="enhancement-card priority-high glass rounded-xl p-5">
+        <div class="flex items-start justify-between">
+          <div>
+            <h4 class="font-bold text-white flex items-center gap-2"><span class="px-2 py-0.5 bg-amber-500/20 text-amber-400 rounded text-xs">9</span> Image/File Upload & CDN Storage</h4>
+            <p class="text-sm text-slate-400 mt-1">Add Cloudflare R2 or Images for proper file storage: activity photos, menu images, restaurant floor plan exports, vendor logos, guest face data (encrypted). Currently images are URL references only.</p>
+          </div>
+          <span class="px-2 py-1 bg-amber-500/20 text-amber-400 rounded text-xs whitespace-nowrap">Effort: Medium</span>
+        </div>
+      </div>
+
+      <div class="enhancement-card priority-high glass rounded-xl p-5">
+        <div class="flex items-start justify-between">
+          <div>
+            <h4 class="font-bold text-white flex items-center gap-2"><span class="px-2 py-0.5 bg-amber-500/20 text-amber-400 rounded text-xs">10</span> PWA + Offline Support + Push Notifications</h4>
+            <p class="text-sm text-slate-400 mt-1">Convert to a Progressive Web App with service worker, offline booking viewing, push notifications (Web Push API), "Add to Home Screen" prompt, and cached menus/maps for areas with poor connectivity.</p>
+          </div>
+          <span class="px-2 py-1 bg-amber-500/20 text-amber-400 rounded text-xs whitespace-nowrap">Effort: Medium</span>
+        </div>
+      </div>
+
+      <div class="enhancement-card priority-high glass rounded-xl p-5">
+        <div class="flex items-start justify-between">
+          <div>
+            <h4 class="font-bold text-white flex items-center gap-2"><span class="px-2 py-0.5 bg-amber-500/20 text-amber-400 rounded text-xs">11</span> Apple/Google Wallet Pass Integration</h4>
+            <p class="text-sm text-slate-400 mt-1">The endpoints exist but return placeholder responses. Implement actual .pkpass generation for Apple Wallet and Google Pay pass for native wallet integration. Huge UX win for guests.</p>
+          </div>
+          <span class="px-2 py-1 bg-amber-500/20 text-amber-400 rounded text-xs whitespace-nowrap">Effort: Medium</span>
+        </div>
+      </div>
+
+      <div class="enhancement-card priority-high glass rounded-xl p-5">
+        <div class="flex items-start justify-between">
+          <div>
+            <h4 class="font-bold text-white flex items-center gap-2"><span class="px-2 py-0.5 bg-amber-500/20 text-amber-400 rounded text-xs">12</span> Adopt a Frontend Framework (React/Svelte)</h4>
+            <p class="text-sm text-slate-400 mt-1">Currently mixing SSR JSX with inline JavaScript and static HTML files. Adopt React (or Svelte) with proper component architecture, state management, routing, and build optimization. This eliminates massive inline HTML strings in the backend.</p>
+          </div>
+          <span class="px-2 py-1 bg-amber-500/20 text-amber-400 rounded text-xs whitespace-nowrap">Effort: Very High</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- MEDIUM PRIORITY -->
+    <h3 class="text-lg font-bold text-blue-400 mb-4 mt-8"><i class="fas fa-tools mr-2"></i>MEDIUM - UX, Performance & Polish</h3>
+    <div class="space-y-3 mb-8">
+      
+      <div class="enhancement-card priority-medium glass rounded-xl p-5">
+        <div class="flex items-start justify-between">
+          <div>
+            <h4 class="font-bold text-white flex items-center gap-2"><span class="px-2 py-0.5 bg-blue-500/20 text-blue-400 rounded text-xs">13</span> Advanced Analytics & Revenue Dashboard</h4>
+            <p class="text-sm text-slate-400 mt-1">Add Chart.js/D3 powered dashboards: revenue by category/period, booking forecasting, guest demographics, conversion funnels, vendor performance comparison, seasonal trends, and exportable PDF/CSV reports.</p>
+          </div>
+          <span class="px-2 py-1 bg-blue-500/20 text-blue-400 rounded text-xs whitespace-nowrap">Effort: Medium</span>
+        </div>
+      </div>
+
+      <div class="enhancement-card priority-medium glass rounded-xl p-5">
+        <div class="flex items-start justify-between">
+          <div>
+            <h4 class="font-bold text-white flex items-center gap-2"><span class="px-2 py-0.5 bg-blue-500/20 text-blue-400 rounded text-xs">14</span> Calendar/Schedule Visualization</h4>
+            <p class="text-sm text-slate-400 mt-1">Add FullCalendar for admin: drag-and-drop event scheduling, activity availability grid view, staff shift management, room availability calendar, restaurant session planner with visual timeline.</p>
+          </div>
+          <span class="px-2 py-1 bg-blue-500/20 text-blue-400 rounded text-xs whitespace-nowrap">Effort: Medium</span>
+        </div>
+      </div>
+
+      <div class="enhancement-card priority-medium glass rounded-xl p-5">
+        <div class="flex items-start justify-between">
+          <div>
+            <h4 class="font-bold text-white flex items-center gap-2"><span class="px-2 py-0.5 bg-blue-500/20 text-blue-400 rounded text-xs">15</span> API Rate Limiting & Caching Layer</h4>
+            <p class="text-sm text-slate-400 mt-1">Add rate limiting per IP and per user, response caching with CF KV for frequently accessed data (hotel offerings, menus, beach availability), and ETag-based cache invalidation.</p>
+          </div>
+          <span class="px-2 py-1 bg-blue-500/20 text-blue-400 rounded text-xs whitespace-nowrap">Effort: Medium</span>
+        </div>
+      </div>
+
+      <div class="enhancement-card priority-medium glass rounded-xl p-5">
+        <div class="flex items-start justify-between">
+          <div>
+            <h4 class="font-bold text-white flex items-center gap-2"><span class="px-2 py-0.5 bg-blue-500/20 text-blue-400 rounded text-xs">16</span> CI/CD Pipeline & Deployment Automation</h4>
+            <p class="text-sm text-slate-400 mt-1">Set up GitHub Actions: lint + type-check + test on every PR, automatic D1 migrations, staging environment, canary deployments, rollback capability, and deployment notifications to Slack.</p>
+          </div>
+          <span class="px-2 py-1 bg-blue-500/20 text-blue-400 rounded text-xs whitespace-nowrap">Effort: Medium</span>
+        </div>
+      </div>
+
+      <div class="enhancement-card priority-medium glass rounded-xl p-5">
+        <div class="flex items-start justify-between">
+          <div>
+            <h4 class="font-bold text-white flex items-center gap-2"><span class="px-2 py-0.5 bg-blue-500/20 text-blue-400 rounded text-xs">17</span> Guest Loyalty & Gamification Engine</h4>
+            <p class="text-sm text-slate-400 mt-1">Points system for activities/dining, achievement badges, tier progression (stay 5 nights = upgrade), referral rewards, birthday surprises, returning guest recognition, loyalty leaderboard.</p>
+          </div>
+          <span class="px-2 py-1 bg-blue-500/20 text-blue-400 rounded text-xs whitespace-nowrap">Effort: High</span>
+        </div>
+      </div>
+
+      <div class="enhancement-card priority-medium glass rounded-xl p-5">
+        <div class="flex items-start justify-between">
+          <div>
+            <h4 class="font-bold text-white flex items-center gap-2"><span class="px-2 py-0.5 bg-blue-500/20 text-blue-400 rounded text-xs">18</span> API Documentation (OpenAPI/Swagger)</h4>
+            <p class="text-sm text-slate-400 mt-1">Generate OpenAPI 3.0 spec for all 382 routes, serve Swagger UI at /api/docs, add response schemas, example payloads, and authentication documentation. Essential for third-party integrations.</p>
+          </div>
+          <span class="px-2 py-1 bg-blue-500/20 text-blue-400 rounded text-xs whitespace-nowrap">Effort: Medium</span>
+        </div>
+      </div>
+
+      <div class="enhancement-card priority-medium glass rounded-xl p-5">
+        <div class="flex items-start justify-between">
+          <div>
+            <h4 class="font-bold text-white flex items-center gap-2"><span class="px-2 py-0.5 bg-blue-500/20 text-blue-400 rounded text-xs">19</span> Accessibility (WCAG 2.1 AA Compliance)</h4>
+            <p class="text-sm text-slate-400 mt-1">Add ARIA labels, keyboard navigation, screen reader support, high contrast mode, reduced motion support. Essential for hospitality industry compliance and inclusivity.</p>
+          </div>
+          <span class="px-2 py-1 bg-blue-500/20 text-blue-400 rounded text-xs whitespace-nowrap">Effort: Medium</span>
+        </div>
+      </div>
+
+      <div class="enhancement-card priority-medium glass rounded-xl p-5">
+        <div class="flex items-start justify-between">
+          <div>
+            <h4 class="font-bold text-white flex items-center gap-2"><span class="px-2 py-0.5 bg-blue-500/20 text-blue-400 rounded text-xs">20</span> Database Migration Consolidation</h4>
+            <p class="text-sm text-slate-400 mt-1">73 migration files (some with duplicate numbering like 0010_xxx, 0011_xxx) need consolidation. Create a clean baseline migration, add migration testing, and implement proper versioning strategy.</p>
+          </div>
+          <span class="px-2 py-1 bg-blue-500/20 text-blue-400 rounded text-xs whitespace-nowrap">Effort: Medium</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- NICE TO HAVE -->
+    <h3 class="text-lg font-bold text-emerald-400 mb-4 mt-8"><i class="fas fa-gem mr-2"></i>NICE-TO-HAVE - Competitive Edge Features</h3>
+    <div class="space-y-3 mb-8">
+      
+      <div class="enhancement-card priority-nice glass rounded-xl p-5">
+        <div class="flex items-start justify-between">
+          <div>
+            <h4 class="font-bold text-white flex items-center gap-2"><span class="px-2 py-0.5 bg-emerald-500/20 text-emerald-400 rounded text-xs">21</span> AI Concierge with Booking Execution</h4>
+            <p class="text-sm text-slate-400 mt-1">Upgrade chatbot to an AI agent that can execute bookings, check availability, modify reservations, and make personalized recommendations based on guest history and preferences. "Book me a table for 2 tonight."</p>
+          </div>
+          <span class="px-2 py-1 bg-emerald-500/20 text-emerald-400 rounded text-xs whitespace-nowrap">Effort: High</span>
+        </div>
+      </div>
+
+      <div class="enhancement-card priority-nice glass rounded-xl p-5">
+        <div class="flex items-start justify-between">
+          <div>
+            <h4 class="font-bold text-white flex items-center gap-2"><span class="px-2 py-0.5 bg-emerald-500/20 text-emerald-400 rounded text-xs">22</span> Smart Room Controls Integration (IoT)</h4>
+            <p class="text-sm text-slate-400 mt-1">Integrate with smart room systems: temperature control, lighting, do-not-disturb, housekeeping request, minibar tracking, room service ordering from digital pass. The QR/NFC already provides the room context.</p>
+          </div>
+          <span class="px-2 py-1 bg-emerald-500/20 text-emerald-400 rounded text-xs whitespace-nowrap">Effort: Very High</span>
+        </div>
+      </div>
+
+      <div class="enhancement-card priority-nice glass rounded-xl p-5">
+        <div class="flex items-start justify-between">
+          <div>
+            <h4 class="font-bold text-white flex items-center gap-2"><span class="px-2 py-0.5 bg-emerald-500/20 text-emerald-400 rounded text-xs">23</span> PMS Integration (Opera, Mews, Cloudbeds)</h4>
+            <p class="text-sm text-slate-400 mt-1">Build API connectors for major Property Management Systems: auto-sync check-in/out, room assignments, guest profiles, billing charges. This is the #1 feature hotel operators will ask for.</p>
+          </div>
+          <span class="px-2 py-1 bg-emerald-500/20 text-emerald-400 rounded text-xs whitespace-nowrap">Effort: Very High</span>
+        </div>
+      </div>
+
+      <div class="enhancement-card priority-nice glass rounded-xl p-5">
+        <div class="flex items-start justify-between">
+          <div>
+            <h4 class="font-bold text-white flex items-center gap-2"><span class="px-2 py-0.5 bg-emerald-500/20 text-emerald-400 rounded text-xs">24</span> WhatsApp Business API Integration</h4>
+            <p class="text-sm text-slate-400 mt-1">Send booking confirmations, check-in links, and chatbot interactions via WhatsApp. This is the preferred channel in Middle East, Asia, and European markets. Add WhatsApp-native booking flows.</p>
+          </div>
+          <span class="px-2 py-1 bg-emerald-500/20 text-emerald-400 rounded text-xs whitespace-nowrap">Effort: Medium</span>
+        </div>
+      </div>
+
+      <div class="enhancement-card priority-nice glass rounded-xl p-5">
+        <div class="flex items-start justify-between">
+          <div>
+            <h4 class="font-bold text-white flex items-center gap-2"><span class="px-2 py-0.5 bg-emerald-500/20 text-emerald-400 rounded text-xs">25</span> Dynamic Pricing Engine</h4>
+            <p class="text-sm text-slate-400 mt-1">AI-driven pricing based on demand, season, time of day, occupancy, weather. Automatic surge pricing for peak beach times, happy hour restaurant pricing, early bird discounts.</p>
+          </div>
+          <span class="px-2 py-1 bg-emerald-500/20 text-emerald-400 rounded text-xs whitespace-nowrap">Effort: High</span>
+        </div>
+      </div>
+
+      <div class="enhancement-card priority-nice glass rounded-xl p-5">
+        <div class="flex items-start justify-between">
+          <div>
+            <h4 class="font-bold text-white flex items-center gap-2"><span class="px-2 py-0.5 bg-emerald-500/20 text-emerald-400 rounded text-xs">26</span> Guest Social Wall & Photo Sharing</h4>
+            <p class="text-sm text-slate-400 mt-1">In-app social feed where guests can share photos, tag activities, and interact with other guests. Moderated by hotel. Drives UGC for marketing and creates community feeling during stay.</p>
+          </div>
+          <span class="px-2 py-1 bg-emerald-500/20 text-emerald-400 rounded text-xs whitespace-nowrap">Effort: High</span>
+        </div>
+      </div>
+
+      <div class="enhancement-card priority-nice glass rounded-xl p-5">
+        <div class="flex items-start justify-between">
+          <div>
+            <h4 class="font-bold text-white flex items-center gap-2"><span class="px-2 py-0.5 bg-emerald-500/20 text-emerald-400 rounded text-xs">27</span> AR/VR Resort Tour & Navigation</h4>
+            <p class="text-sm text-slate-400 mt-1">AR wayfinding using phone camera (WebXR), virtual tour of rooms/facilities before booking, AR menu overlay for restaurants. The interactive hotel map is a great foundation for this.</p>
+          </div>
+          <span class="px-2 py-1 bg-emerald-500/20 text-emerald-400 rounded text-xs whitespace-nowrap">Effort: Very High</span>
+        </div>
+      </div>
+
+      <div class="enhancement-card priority-nice glass rounded-xl p-5">
+        <div class="flex items-start justify-between">
+          <div>
+            <h4 class="font-bold text-white flex items-center gap-2"><span class="px-2 py-0.5 bg-emerald-500/20 text-emerald-400 rounded text-xs">28</span> Multi-Currency & Tax Compliance</h4>
+            <p class="text-sm text-slate-400 mt-1">Live exchange rates, automatic currency conversion based on guest location, VAT/tourism tax calculation, compliant receipt generation, multi-jurisdiction tax reporting for international chains.</p>
+          </div>
+          <span class="px-2 py-1 bg-emerald-500/20 text-emerald-400 rounded text-xs whitespace-nowrap">Effort: Medium</span>
+        </div>
+      </div>
+
+      <div class="enhancement-card priority-nice glass rounded-xl p-5">
+        <div class="flex items-start justify-between">
+          <div>
+            <h4 class="font-bold text-white flex items-center gap-2"><span class="px-2 py-0.5 bg-emerald-500/20 text-emerald-400 rounded text-xs">29</span> Staff Mobile App (React Native)</h4>
+            <p class="text-sm text-slate-400 mt-1">Native mobile app for staff: NFC scanning, face verification, beach patrol check-ins, task management, internal messaging, and shift scheduling. Much better than web-based scanner pages on mobile.</p>
+          </div>
+          <span class="px-2 py-1 bg-emerald-500/20 text-emerald-400 rounded text-xs whitespace-nowrap">Effort: Very High</span>
+        </div>
+      </div>
+
+      <div class="enhancement-card priority-nice glass rounded-xl p-5">
+        <div class="flex items-start justify-between">
+          <div>
+            <h4 class="font-bold text-white flex items-center gap-2"><span class="px-2 py-0.5 bg-emerald-500/20 text-emerald-400 rounded text-xs">30</span> White-Label Customization Engine</h4>
+            <p class="text-sm text-slate-400 mt-1">Full white-label capability: custom domains per hotel, complete theme engine (beyond colors), custom email templates, branded mobile app manifest, PDF report branding. Turn this into a true SaaS product.</p>
+          </div>
+          <span class="px-2 py-1 bg-emerald-500/20 text-emerald-400 rounded text-xs whitespace-nowrap">Effort: High</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Implementation Roadmap Summary -->
+    <div class="glass rounded-2xl p-6 mt-8">
+      <h3 class="text-lg font-bold text-white mb-4"><i class="fas fa-road text-sky-400 mr-2"></i>Suggested Implementation Roadmap</h3>
+      <div class="grid md:grid-cols-4 gap-4">
+        <div class="glass rounded-xl p-4 border border-red-500/20">
+          <h4 class="font-bold text-red-400 text-sm mb-2">Phase 1: Foundation (1-2 months)</h4>
+          <ul class="text-xs text-slate-400 space-y-1">
+            <li>✅ Break up monolith</li>
+            <li>✅ Auth & password security</li>
+            <li>✅ Input validation (Zod)</li>
+            <li>✅ Error handling & logging</li>
+            <li>✅ Testing infrastructure</li>
+            <li>✅ Migration consolidation</li>
+          </ul>
+        </div>
+        <div class="glass rounded-xl p-4 border border-amber-500/20">
+          <h4 class="font-bold text-amber-400 text-sm mb-2">Phase 2: Core Features (2-3 months)</h4>
+          <ul class="text-xs text-slate-400 space-y-1">
+            <li>✅ Payment gateway</li>
+            <li>✅ Email/SMS notifications</li>
+            <li>✅ PWA + push notifications</li>
+            <li>✅ File upload + CDN</li>
+            <li>✅ Apple/Google Wallet</li>
+            <li>✅ CI/CD pipeline</li>
+          </ul>
+        </div>
+        <div class="glass rounded-xl p-4 border border-blue-500/20">
+          <h4 class="font-bold text-blue-400 text-sm mb-2">Phase 3: Polish (2-3 months)</h4>
+          <ul class="text-xs text-slate-400 space-y-1">
+            <li>✅ Frontend framework</li>
+            <li>✅ Advanced analytics</li>
+            <li>✅ WebSocket real-time</li>
+            <li>✅ API documentation</li>
+            <li>✅ Accessibility (WCAG)</li>
+            <li>✅ Rate limiting/caching</li>
+          </ul>
+        </div>
+        <div class="glass rounded-xl p-4 border border-emerald-500/20">
+          <h4 class="font-bold text-emerald-400 text-sm mb-2">Phase 4: Scale (3-6 months)</h4>
+          <ul class="text-xs text-slate-400 space-y-1">
+            <li>✅ PMS integrations</li>
+            <li>✅ AI agent concierge</li>
+            <li>✅ WhatsApp integration</li>
+            <li>✅ Loyalty/gamification</li>
+            <li>✅ Dynamic pricing</li>
+            <li>✅ White-label engine</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- Footer -->
+<footer class="py-12 px-6 border-t border-slate-800">
+  <div class="max-w-7xl mx-auto text-center">
+    <p class="text-slate-500 text-sm">GuestConnect Project Analysis | Generated March 2026</p>
+    <p class="text-slate-600 text-xs mt-2">66,503 lines of code • 382 API routes • 73 migrations • 40+ database tables • 30+ HTML pages</p>
+  </div>
+</footer>
+
+<script>
+function showFlowTab(tab) {
+  document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
+  document.getElementById('flow-' + tab).classList.add('active');
+  document.getElementById('tab-' + tab).classList.add('active');
+}
+</script>
+
+</body>
+</html>

@@ -2,15 +2,89 @@ import { Hono } from 'hono'
 import { cors } from 'hono/cors'
 import { serveStatic } from 'hono/cloudflare-workers'
 
+// ============================================
+// CRITICAL ENHANCEMENT: Modular Infrastructure Imports
+// ============================================
+import { errorHandler, requestIdMiddleware, requestLogger, apiRateLimit, securityHeaders, csrfProtection, generateCsrfToken } from './middleware'
+import { Logger, appLogger } from './lib/logger'
+import authRoutes from './routes/auth'
+
+// ============================================
+// CRITICAL ENHANCEMENT: Modular Route Imports
+// ============================================
+import guestRoutes from './routes/guest'
+import vendorRoutes from './routes/vendor'
+import adminRoutes from './routes/admin'
+import superadminRoutes from './routes/superadmin'
+import bookingRoutes from './routes/booking'
+import restaurantRoutes from './routes/restaurant'
+import beachRoutes from './routes/beach'
+import digitalPassRoutes from './routes/digitalPass'
+import feedbackRoutes from './routes/feedback'
+import chatbotRoutes from './routes/chatbot'
+import healthRoutes from './routes/health'
+
 // Type definitions for Cloudflare bindings
 type Bindings = {
   DB: D1Database
+  ASSETS: { fetch: (request: Request) => Promise<Response> }
+  OPENAI_API_KEY?: string
+  CRON_SECRET?: string
+  JWT_SECRET?: string
 }
 
 const app = new Hono<{ Bindings: Bindings }>()
 
-// Enable CORS for API routes
+// ============================================
+// CRITICAL ENHANCEMENT: Global Middleware Stack
+// ============================================
+
+// 1. Request ID - Adds unique ID to every request for tracing
+app.use('*', requestIdMiddleware)
+
+// 2. Security Headers - OWASP recommended headers on all responses
+app.use('*', securityHeaders)
+
+// 3. Error Handler - Catches all errors, returns consistent JSON responses
+app.use('*', errorHandler)
+
+// 4. Request Logger - Structured JSON logging for all API requests
+app.use('/api/*', requestLogger)
+
+// 5. CORS for API routes
 app.use('/api/*', cors())
+
+// 6. Rate Limiting - 120 requests/min per IP on API routes
+app.use('/api/*', apiRateLimit)
+
+// 7. CSRF Protection - Validates X-CSRF-Token on state-changing requests
+app.use('/api/*', csrfProtection)
+
+// ============================================
+// CSRF TOKEN ENDPOINT
+// ============================================
+app.get('/api/csrf-token', (c) => {
+  const token = generateCsrfToken()
+  return c.json({ csrf_token: token })
+})
+
+// ============================================
+// CRITICAL ENHANCEMENT: Modular Routes (v2 API)
+// ============================================
+// New secure routes with full validation, JWT auth, and proper error handling.
+// Mounted at /api/v2/* for new clients. Legacy /api/* routes still work below.
+app.route('/api/auth', authRoutes)
+app.route('/api/v2/guest', guestRoutes)
+app.route('/api/v2/vendor', vendorRoutes)
+app.route('/api/v2/admin', adminRoutes)
+app.route('/api/v2/superadmin', superadminRoutes)
+app.route('/api/v2/bookings', bookingRoutes)
+app.route('/api/v2/restaurant', restaurantRoutes)
+app.route('/api/v2/beach', beachRoutes)
+app.route('/api/v2/pass', digitalPassRoutes)
+app.route('/api/v2/feedback', feedbackRoutes)
+app.route('/api/v2/chatbot', chatbotRoutes)
+app.route('/api/v2/health', healthRoutes)
 
 // ============================================
 // GUEST DIGITAL PASS ROUTES (Priority routes - must be first)
@@ -258,6 +332,14 @@ function generateBookingReference(): string {
 function generateSessionToken(): string {
   return crypto.randomUUID()
 }
+
+// ============================================
+// CRITICAL ENHANCEMENT: Import validation & security utilities
+// ============================================
+import { validateBody as zodValidate } from './validators/schemas'
+import * as schemas from './validators/schemas'
+import { hashPassword, verifyPassword, isLegacyHash } from './lib/password'
+import { sanitizeText, sanitizeHtml, sanitizeEmail, escapeHtml } from './lib/sanitize'
 
 // ============================================
 // PERMISSION SYSTEM HELPERS
@@ -2348,10 +2430,17 @@ app.get('/api/availability/:activity_id', async (c) => {
   }
 })
 
-// Create booking
+// Create booking (ENHANCED with input validation)
 app.post('/api/bookings', async (c) => {
   const { DB } = c.env
-  const body = await c.req.json()
+  let body: any
+  try {
+    body = await c.req.json()
+  } catch {
+    return c.json({ success: false, error: 'Invalid JSON body' }, 400)
+  }
+
+  // Validate & sanitize inputs
   const {
     session_token,
     activity_id,
@@ -2363,11 +2452,27 @@ app.post('/api/bookings', async (c) => {
     guest_notes
   } = body
 
+  // Input validation
+  if (!session_token || typeof session_token !== 'string') {
+    return c.json({ error: 'Valid session_token is required' }, 400)
+  }
+  if (!activity_id || isNaN(parseInt(activity_id))) {
+    return c.json({ error: 'Valid activity_id is required' }, 400)
+  }
+  if (!activity_date || !/^\d{4}-\d{2}-\d{2}$/.test(activity_date)) {
+    return c.json({ error: 'activity_date must be in YYYY-MM-DD format' }, 400)
+  }
+  if (!activity_time || !/^\d{2}:\d{2}(:\d{2})?$/.test(activity_time)) {
+    return c.json({ error: 'activity_time must be in HH:MM format' }, 400)
+  }
+  const sanitizedParticipants = Math.max(1, Math.min(100, parseInt(num_participants) || 1))
+  const sanitizedNotes = guest_notes ? sanitizeText(String(guest_notes), 1000) : null
+
   try {
     // Validate session
     const guest = await DB.prepare(`
       SELECT * FROM guests WHERE session_token = ?
-    `).bind(session_token).first()
+    `).bind(String(session_token).substring(0, 100)).first()
 
     if (!guest) {
       return c.json({ error: 'Invalid session' }, 401)
@@ -2687,23 +2792,43 @@ app.get('/api/vendors/:vendor_slug', async (c) => {
 // VENDOR API ROUTES
 // ============================================
 
-// Vendor login
+// Vendor login (ENHANCED with password hashing + validation)
 app.post('/api/vendor/login', async (c) => {
   const { DB } = c.env
-  const { email, password } = await c.req.json()
+  let body: any
+  try {
+    body = await c.req.json()
+  } catch {
+    return c.json({ success: false, error: 'Invalid JSON body' }, 400)
+  }
+  
+  const validation = schemas.vendorLoginSchema.safeParse(body)
+  if (!validation.success) {
+    return c.json({ success: false, error: 'Valid email and password are required' }, 400)
+  }
+  const { email, password } = validation.data
 
   try {
     const vendor = await DB.prepare(`
       SELECT * FROM vendors WHERE email = ? AND status = 'active'
-    `).bind(email).first()
+    `).bind(email).first() as any
 
     if (!vendor) {
       return c.json({ error: 'Invalid credentials' }, 401)
     }
 
-    // Note: In production, use proper bcrypt password verification
-    // For now, we're using the hashed password from seed data
-    // You would normally do: const match = await bcrypt.compare(password, vendor.password_hash)
+    // CRITICAL ENHANCEMENT: Proper password verification
+    const passwordValid = await verifyPassword(password, vendor.password_hash)
+    if (!passwordValid) {
+      return c.json({ error: 'Invalid credentials' }, 401)
+    }
+
+    // Upgrade legacy hash on successful login
+    if (isLegacyHash(vendor.password_hash)) {
+      const newHash = await hashPassword(password)
+      await DB.prepare('UPDATE vendors SET password_hash = ? WHERE vendor_id = ?')
+        .bind(newHash, vendor.vendor_id).run()
+    }
     
     return c.json({
       success: true,
@@ -2713,7 +2838,6 @@ app.post('/api/vendor/login', async (c) => {
         email: vendor.email,
         slug: vendor.slug
       },
-      // In production, generate and return a JWT token here
       token: `vendor-${vendor.vendor_id}-${Date.now()}`
     })
   } catch (error) {
@@ -4427,19 +4551,43 @@ app.post('/api/chat/rooms/:room_id/messages', async (c) => {
 // PLATFORM SUPER ADMIN - SUBSCRIPTION MANAGEMENT
 // ============================================
 
-// Super Admin Login
+// Super Admin Login (ENHANCED with password hashing + validation)
 app.post('/api/superadmin/login', async (c) => {
   const { DB } = c.env
-  const { email, password } = await c.req.json()
+  let body: any
+  try {
+    body = await c.req.json()
+  } catch {
+    return c.json({ success: false, error: 'Invalid JSON body' }, 400)
+  }
+  
+  const validation = schemas.loginSchema.safeParse(body)
+  if (!validation.success) {
+    return c.json({ success: false, error: 'Valid email and password are required' }, 400)
+  }
+  const { email, password } = validation.data
   
   try {
     const admin = await DB.prepare(`
       SELECT * FROM platform_admins 
       WHERE email = ? AND is_active = 1
-    `).bind(email).first()
+    `).bind(email).first() as any
     
-    if (!admin || admin.password_hash !== password) {
+    if (!admin) {
       return c.json({ error: 'Invalid credentials' }, 401)
+    }
+    
+    // CRITICAL ENHANCEMENT: Proper password verification
+    const passwordValid = await verifyPassword(password, admin.password_hash)
+    if (!passwordValid) {
+      return c.json({ error: 'Invalid credentials' }, 401)
+    }
+
+    // Upgrade legacy hash on successful login
+    if (isLegacyHash(admin.password_hash)) {
+      const newHash = await hashPassword(password)
+      await DB.prepare('UPDATE platform_admins SET password_hash = ? WHERE admin_id = ?')
+        .bind(newHash, admin.admin_id).run()
     }
     
     // Update last login
@@ -5478,23 +5626,45 @@ app.get('/api/admin/users/:id/resource-access', requirePermission('users_view'),
 // ADMIN API ROUTES
 // ============================================
 
-// Admin login
+// Admin login (ENHANCED with password hashing + validation)
 app.post('/api/admin/login', async (c) => {
   const { DB } = c.env
-  const { email, password } = await c.req.json()
+  let body: any
+  try {
+    body = await c.req.json()
+  } catch {
+    return c.json({ success: false, error: 'Invalid JSON body' }, 400)
+  }
+  
+  const validation = schemas.loginSchema.safeParse(body)
+  if (!validation.success) {
+    return c.json({ success: false, error: 'Valid email and password are required' }, 400)
+  }
+  const { email, password } = validation.data
 
   try {
     const user = await DB.prepare(`
       SELECT u.*, r.role_name FROM users u
       LEFT JOIN roles r ON u.role_id = r.role_id
       WHERE u.email = ? AND u.status = 'active'
-    `).bind(email).first()
+    `).bind(email).first() as any
 
     if (!user) {
       return c.json({ error: 'Invalid credentials' }, 401)
     }
 
-    // Note: In production, use proper bcrypt password verification
+    // CRITICAL ENHANCEMENT: Proper password verification
+    const passwordValid = await verifyPassword(password, user.password_hash)
+    if (!passwordValid) {
+      return c.json({ error: 'Invalid credentials' }, 401)
+    }
+
+    // Upgrade legacy hash on successful login
+    if (isLegacyHash(user.password_hash)) {
+      const newHash = await hashPassword(password)
+      await DB.prepare('UPDATE users SET password_hash = ? WHERE user_id = ?')
+        .bind(newHash, user.user_id).run()
+    }
     
     // Get user's permissions
     const permissions = await getUserPermissions(DB, user.user_id)
@@ -8465,13 +8635,38 @@ app.get('/api/restaurant/:offering_id/textures', async (c) => {
 // Create table reservation
 app.post('/api/restaurant/reserve', async (c) => {
   const { DB } = c.env
-  const data = await c.req.json()
+  let data: any
+  try {
+    data = await c.req.json()
+  } catch {
+    return c.json({ success: false, error: 'Invalid JSON body' }, 400)
+  }
+
+  // CRITICAL ENHANCEMENT: Input validation
+  if (!data.table_id || isNaN(parseInt(data.table_id))) {
+    return c.json({ error: 'Valid table_id is required' }, 400)
+  }
+  if (!data.guest_name || typeof data.guest_name !== 'string' || data.guest_name.trim().length === 0) {
+    return c.json({ error: 'guest_name is required' }, 400)
+  }
+  if (data.guest_email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(data.guest_email)) {
+    return c.json({ error: 'Invalid email format' }, 400)
+  }
+  if (!data.num_guests || isNaN(parseInt(data.num_guests)) || parseInt(data.num_guests) < 1) {
+    return c.json({ error: 'num_guests must be at least 1' }, 400)
+  }
+  // Sanitize string inputs
+  data.guest_name = sanitizeText(String(data.guest_name), 200)
+  data.guest_email = data.guest_email ? sanitizeEmail(String(data.guest_email)) : null
+  data.guest_phone = data.guest_phone ? sanitizeText(String(data.guest_phone), 30) : null
+  data.special_requests = data.special_requests ? sanitizeText(String(data.special_requests), 1000) : null
+  data.num_guests = Math.min(50, Math.max(1, parseInt(data.num_guests)))
   
   try {
     // Validate table capacity
     const table = await DB.prepare(`
       SELECT capacity FROM restaurant_tables WHERE table_id = ?
-    `).bind(data.table_id).first()
+    `).bind(parseInt(data.table_id)).first()
     
     if (!table) {
       return c.json({ error: 'Table not found' }, 404)
@@ -14145,21 +14340,44 @@ app.post('/api/beach/bookings', async (c) => {
   const { DB } = c.env
   
   try {
-    const body = await c.req.json()
+    let body: any
+    try {
+      body = await c.req.json()
+    } catch {
+      return c.json({ success: false, error: 'Invalid JSON body' }, 400)
+    }
+
+    // CRITICAL ENHANCEMENT: Input validation & sanitization
+    if (!body.property_id || isNaN(parseInt(body.property_id))) {
+      return c.json({ error: 'Valid property_id is required' }, 400)
+    }
+    if (!body.spot_id || isNaN(parseInt(body.spot_id))) {
+      return c.json({ error: 'Valid spot_id is required' }, 400)
+    }
+    if (!body.guest_name || typeof body.guest_name !== 'string' || body.guest_name.trim().length === 0) {
+      return c.json({ error: 'guest_name is required' }, 400)
+    }
+    if (!body.booking_date || !/^\d{4}-\d{2}-\d{2}$/.test(body.booking_date)) {
+      return c.json({ error: 'booking_date must be in YYYY-MM-DD format' }, 400)
+    }
+
     const {
       property_id,
       spot_id,
-      guest_name,
-      guest_room_number,
-      guest_phone,
-      guest_email,
       booking_date,
       slot_type,
       start_time,
       end_time,
-      num_guests,
-      special_requests
+      special_requests: rawSpecialRequests
     } = body
+    
+    // Sanitize inputs
+    const guest_name = sanitizeText(String(body.guest_name), 200)
+    const guest_room_number = body.guest_room_number ? sanitizeText(String(body.guest_room_number), 20) : null
+    const guest_phone = body.guest_phone ? sanitizeText(String(body.guest_phone), 30) : null
+    const guest_email = body.guest_email ? sanitizeEmail(String(body.guest_email)) : null
+    const num_guests = Math.min(10, Math.max(1, parseInt(body.num_guests) || 1))
+    const special_requests = rawSpecialRequests ? sanitizeText(String(rawSpecialRequests), 500) : null
     
     // Check if spot is available
     const existingBookings = await DB.prepare(`
