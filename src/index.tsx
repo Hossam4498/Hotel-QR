@@ -5495,45 +5495,32 @@ app.post('/api/admin/login', async (c) => {
   const { email, password } = await c.req.json()
 
   try {
+    // Simplified query without roles table (for now)
     const user = await DB.prepare(`
-      SELECT u.*, r.role_name FROM users u
-      LEFT JOIN roles r ON u.role_id = r.role_id
-      WHERE u.email = ? AND u.status = 'active'
+      SELECT * FROM users
+      WHERE email = ? AND status = 'active'
     `).bind(email).first()
 
     if (!user) {
       return c.json({ error: 'Invalid credentials' }, 401)
     }
 
+    // Simple password check (in production, use bcrypt)
+    if (user.password_hash !== password) {
+      return c.json({ error: 'Invalid credentials' }, 401)
+    }
+
     // Note: In production, use proper bcrypt password verification
     
-    // Get user's permissions
-    const permissions = await getUserPermissions(DB, user.user_id)
+    // Simplified permissions - admin gets all, others get basic
+    const permissions = user.role === 'admin' ? ['all'] : []
     
-    // Get resource access
-    const restaurantAccess = await getUserResourceAccess(DB, user.user_id, 'restaurant')
-    const beachAccess = await getUserResourceAccess(DB, user.user_id, 'beach')
+    // Simplified resource access - admins get all
+    const restaurantAccess = []
+    const beachAccess = []
     
     // Smart redirect: Direct users to their primary workspace
-    let redirectTo = '/admin/dashboard'; // Default for full admins
-    
-    // If user has limited permissions, redirect to their specific workspace
-    // permissions is already an array of strings (permission keys)
-    const hasFullAccess = permissions.includes('frontdesk_view') || 
-                         permissions.includes('analytics_view') || 
-                         permissions.includes('users_manage') ||
-                         permissions.length > 10; // Full admins have 40+ permissions
-    
-    if (!hasFullAccess) {
-      // Redirect to their primary workspace based on permissions
-      if (permissions.some(p => p && p.startsWith('beach_'))) {
-        redirectTo = '/admin/beach-management';
-      } else if (permissions.some(p => p && p.startsWith('restaurant_'))) {
-        redirectTo = '/admin/restaurant-management'; // You can create this later
-      } else if (permissions.includes('frontdesk_view')) {
-        redirectTo = '/admin/dashboard?tab=frontdesk';
-      }
-    }
+    let redirectTo = '/admin-dashboard.html'; // Default for admin
     
     return c.json({
       success: true,
@@ -5543,7 +5530,7 @@ app.post('/api/admin/login', async (c) => {
         first_name: user.first_name,
         last_name: user.last_name,
         role: user.role,
-        role_name: user.role_name,
+        role_name: user.role || 'admin',
         property_id: user.property_id
       },
       permissions,
