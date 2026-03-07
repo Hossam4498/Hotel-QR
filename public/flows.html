@@ -1,0 +1,824 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Paradise Resort - Application Flows</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.4.0/css/all.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+    <style>
+        .flow-card {
+            transition: all 0.3s ease;
+        }
+        .flow-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+        }
+        .mermaid {
+            background: white;
+            border-radius: 8px;
+            padding: 20px;
+        }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-blue-50 to-indigo-100 min-h-screen">
+    <!-- Header -->
+    <div class="bg-white shadow-lg">
+        <div class="max-w-7xl mx-auto px-4 py-6">
+            <h1 class="text-4xl font-bold text-gray-800 flex items-center gap-3">
+                <i class="fas fa-project-diagram text-blue-600"></i>
+                Paradise Resort - Application Flows
+            </h1>
+            <p class="text-gray-600 mt-2">Visual guide to all major workflows and user journeys</p>
+        </div>
+    </div>
+
+    <!-- Quick Navigation -->
+    <div class="max-w-7xl mx-auto px-4 py-6">
+        <div class="bg-white rounded-xl shadow-lg p-6 mb-8">
+            <h2 class="text-xl font-bold text-gray-800 mb-4 flex items-center gap-2">
+                <i class="fas fa-compass"></i>
+                Quick Navigation
+            </h2>
+            <div class="grid grid-cols-2 md:grid-cols-5 gap-3">
+                <a href="#guest-flow" class="px-4 py-2 bg-blue-100 text-blue-700 rounded-lg hover:bg-blue-200 text-center">
+                    <i class="fas fa-user mr-2"></i>Guest
+                </a>
+                <a href="#vendor-flow" class="px-4 py-2 bg-green-100 text-green-700 rounded-lg hover:bg-green-200 text-center">
+                    <i class="fas fa-store mr-2"></i>Vendor
+                </a>
+                <a href="#admin-flow" class="px-4 py-2 bg-purple-100 text-purple-700 rounded-lg hover:bg-purple-200 text-center">
+                    <i class="fas fa-cog mr-2"></i>Admin
+                </a>
+                <a href="#onepass-flow" class="px-4 py-2 bg-teal-100 text-teal-700 rounded-lg hover:bg-teal-200 text-center">
+                    <i class="fas fa-id-card mr-2"></i>OnePass
+                </a>
+                <a href="#beach-flow" class="px-4 py-2 bg-cyan-100 text-cyan-700 rounded-lg hover:bg-cyan-200 text-center">
+                    <i class="fas fa-umbrella-beach mr-2"></i>Beach
+                </a>
+                <a href="#restaurant-flow" class="px-4 py-2 bg-orange-100 text-orange-700 rounded-lg hover:bg-orange-200 text-center">
+                    <i class="fas fa-utensils mr-2"></i>Restaurant
+                </a>
+                <a href="#myweek-flow" class="px-4 py-2 bg-pink-100 text-pink-700 rounded-lg hover:bg-pink-200 text-center">
+                    <i class="fas fa-calendar mr-2"></i>My Week
+                </a>
+                <a href="#mood-flow" class="px-4 py-2 bg-red-100 text-red-700 rounded-lg hover:bg-red-200 text-center">
+                    <i class="fas fa-smile mr-2"></i>Mood Check
+                </a>
+                <a href="#tier-flow" class="px-4 py-2 bg-yellow-100 text-yellow-700 rounded-lg hover:bg-yellow-200 text-center">
+                    <i class="fas fa-trophy mr-2"></i>Tiers
+                </a>
+                <a href="#chatbot-flow" class="px-4 py-2 bg-indigo-100 text-indigo-700 rounded-lg hover:bg-indigo-200 text-center">
+                    <i class="fas fa-robot mr-2"></i>Chatbot
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Flow Diagrams -->
+    <div class="max-w-7xl mx-auto px-4 pb-12 space-y-8">
+        
+        <!-- 1. Guest Journey Flow -->
+        <div id="guest-flow" class="bg-white rounded-xl shadow-lg p-8 flow-card">
+            <div class="flex items-center gap-3 mb-6">
+                <div class="w-12 h-12 bg-blue-100 rounded-full flex items-center justify-center">
+                    <i class="fas fa-user text-blue-600 text-xl"></i>
+                </div>
+                <div>
+                    <h2 class="text-2xl font-bold text-gray-800">1. Guest Journey Flow</h2>
+                    <p class="text-gray-600">QR scan → Browse → Book activities → Confirmation</p>
+                </div>
+            </div>
+            <div class="mermaid">
+graph TD
+    A[Guest Scans QR Code in Room] --> B[System Creates Session]
+    B --> C[Welcome Page Displays]
+    C --> D[Browse Activities]
+    D --> E{Select Activity}
+    E --> F[View Activity Details]
+    F --> G[Check Availability]
+    G --> H{Available?}
+    H -->|Yes| I[Select Date/Time]
+    H -->|No| D
+    I --> J[Enter Guest Info]
+    J --> K[Choose Payment Method]
+    K --> L{Payment Type}
+    L -->|Pay at Venue| M[Instant Confirmation]
+    L -->|Stripe| N[Process Payment]
+    L -->|Payment Link| O[Request Link]
+    M --> P[Booking Reference Generated]
+    N --> P
+    O --> P
+    P --> Q[Email Confirmation Sent]
+    Q --> R[Display Confirmation Page]
+    
+    style A fill:#3B82F6,color:#fff
+    style P fill:#10B981,color:#fff
+    style R fill:#10B981,color:#fff
+            </div>
+            <div class="mt-6 bg-blue-50 border-l-4 border-blue-500 p-4 rounded">
+                <h3 class="font-bold text-blue-900 mb-2"><i class="fas fa-vial mr-2"></i>How to Test:</h3>
+                <ol class="list-decimal list-inside text-blue-800 space-y-1">
+                    <li>Go to: <code class="bg-blue-100 px-2 py-1 rounded">/welcome/paradise-resort/qr-101-...</code></li>
+                    <li>Click "Browse Activities" or any activity card</li>
+                    <li>Select "Beginner Diving Lesson" or any activity</li>
+                    <li>Choose a future date and available time slot</li>
+                    <li>Fill in guest information (name, email, phone)</li>
+                    <li>Select "Pay at Venue" for instant confirmation</li>
+                    <li>Note the booking reference (e.g., HB-251220-ABC1)</li>
+                </ol>
+            </div>
+        </div>
+
+        <!-- 2. Vendor Portal Flow -->
+        <div id="vendor-flow" class="bg-white rounded-xl shadow-lg p-8 flow-card">
+            <div class="flex items-center gap-3 mb-6">
+                <div class="w-12 h-12 bg-green-100 rounded-full flex items-center justify-center">
+                    <i class="fas fa-store text-green-600 text-xl"></i>
+                </div>
+                <div>
+                    <h2 class="text-2xl font-bold text-gray-800">2. Vendor Portal Flow</h2>
+                    <p class="text-gray-600">Login → Dashboard → Manage activities and bookings</p>
+                </div>
+            </div>
+            <div class="mermaid">
+graph TD
+    A[Vendor Navigates to Login Page] --> B[Enter Credentials]
+    B --> C{Valid?}
+    C -->|No| B
+    C -->|Yes| D[Load Vendor Dashboard]
+    D --> E[Display Today's Stats]
+    E --> F{Choose Action}
+    F -->|View Bookings| G[List All Bookings]
+    F -->|Add Activity| H[Create New Activity Form]
+    F -->|Manage Activities| I[View Activity List]
+    G --> J[Filter/Sort Bookings]
+    J --> K{Booking Actions}
+    K -->|Confirm| L[Update Status to Confirmed]
+    K -->|Send Payment Link| M[Send Stripe Link via Email]
+    H --> N[Fill Activity Details]
+    N --> O[Set Pricing & Schedule]
+    O --> P[Upload Photos]
+    P --> Q[Save Activity]
+    Q --> D
+    I --> R{Activity Actions}
+    R -->|Edit| S[Update Activity Details]
+    R -->|Toggle Status| T[Active/Draft Status]
+    
+    style A fill:#10B981,color:#fff
+    style D fill:#10B981,color:#fff
+    style Q fill:#10B981,color:#fff
+            </div>
+            <div class="mt-6 bg-green-50 border-l-4 border-green-500 p-4 rounded">
+                <h3 class="font-bold text-green-900 mb-2"><i class="fas fa-vial mr-2"></i>How to Test:</h3>
+                <ol class="list-decimal list-inside text-green-800 space-y-1">
+                    <li>Go to: <code class="bg-green-100 px-2 py-1 rounded">/vendor/login</code></li>
+                    <li>Login: <code class="bg-green-100 px-2 py-1 rounded">dive@paradiseresort.com</code> / <code>vendor123</code></li>
+                    <li>View dashboard showing today's bookings and revenue</li>
+                    <li>Click "Add New Activity" to create a new activity</li>
+                    <li>Fill in title, description, price, duration, capacity</li>
+                    <li>Set schedule (days and time slots)</li>
+                    <li>Click "View Bookings" to see all reservations</li>
+                    <li>Try "Send Payment Link" for a booking</li>
+                </ol>
+            </div>
+        </div>
+
+        <!-- 3. Admin Dashboard Flow -->
+        <div id="admin-flow" class="bg-white rounded-xl shadow-lg p-8 flow-card">
+            <div class="flex items-center gap-3 mb-6">
+                <div class="w-12 h-12 bg-purple-100 rounded-full flex items-center justify-center">
+                    <i class="fas fa-cog text-purple-600 text-xl"></i>
+                </div>
+                <div>
+                    <h2 class="text-2xl font-bold text-gray-800">3. Admin Dashboard Flow</h2>
+                    <p class="text-gray-600">Manage properties, rooms, vendors, and analytics</p>
+                </div>
+            </div>
+            <div class="mermaid">
+graph TD
+    A[Admin Login] --> B[Admin Dashboard]
+    B --> C{Select Module}
+    C -->|Rooms| D[Room Management]
+    C -->|Vendors| E[Vendor Management]
+    C -->|Activities| F[Activity Oversight]
+    C -->|OnePass| G[Digital Pass System]
+    C -->|Beach| H[Beach Booking System]
+    C -->|Restaurant| I[Restaurant Management]
+    C -->|Analytics| J[Reports & Analytics]
+    
+    D --> D1[Add New Room]
+    D1 --> D2[Generate QR Code]
+    D2 --> D3[Print QR Code]
+    
+    E --> E1[Add Vendor]
+    E1 --> E2[Set Credentials]
+    E2 --> E3[Assign Property Access]
+    
+    G --> G1[Create Digital Pass]
+    G1 --> G2[Assign Room & Tier]
+    G2 --> G3[Generate QR/NFC ID]
+    G3 --> G4[Enroll Face Optional]
+    
+    H --> H1[Design Beach Map]
+    H1 --> H2[Add Beach Spots]
+    H2 --> H3[Set Premium Spots]
+    
+    I --> I1[Create Restaurant]
+    I1 --> I2[Design Floor Plan]
+    I2 --> I3[Add Tables]
+    I3 --> I4[Set Time Slots]
+    
+    J --> J1[View Booking Stats]
+    J1 --> J2[Revenue Reports]
+    J2 --> J3[Guest Behavior Analytics]
+    
+    style A fill:#8B5CF6,color:#fff
+    style B fill:#8B5CF6,color:#fff
+    style D2 fill:#10B981,color:#fff
+    style G3 fill:#10B981,color:#fff
+            </div>
+            <div class="mt-6 bg-purple-50 border-l-4 border-purple-500 p-4 rounded">
+                <h3 class="font-bold text-purple-900 mb-2"><i class="fas fa-vial mr-2"></i>How to Test:</h3>
+                <ol class="list-decimal list-inside text-purple-800 space-y-1">
+                    <li>Go to: <code class="bg-purple-100 px-2 py-1 rounded">/admin-login.html</code></li>
+                    <li>Login: <code class="bg-purple-100 px-2 py-1 rounded">admin@paradiseresort.com</code> / <code>paradise2024</code></li>
+                    <li>Navigate through tabs: Rooms, Vendors, OnePass, Beach, Restaurant</li>
+                    <li>Click "Add Room" and generate a QR code</li>
+                    <li>Click "Add Vendor" and create vendor credentials</li>
+                    <li>Explore OnePass tab to create digital passes</li>
+                    <li>Try Beach Management to design beach layout</li>
+                    <li>Test Restaurant module to create floor plans</li>
+                </ol>
+            </div>
+        </div>
+
+        <!-- 4. OnePass Digital Pass Flow -->
+        <div id="onepass-flow" class="bg-white rounded-xl shadow-lg p-8 flow-card">
+            <div class="flex items-center gap-3 mb-6">
+                <div class="w-12 h-12 bg-teal-100 rounded-full flex items-center justify-center">
+                    <i class="fas fa-id-card text-teal-600 text-xl"></i>
+                </div>
+                <div>
+                    <h2 class="text-2xl font-bold text-gray-800">4. OnePass Digital Pass Flow</h2>
+                    <p class="text-gray-600">Tri-method verification: QR + Face + NFC</p>
+                </div>
+            </div>
+            <div class="mermaid">
+graph TD
+    A[Admin Creates Digital Pass] --> B[Assign Guest Info]
+    B --> C[Select Tier Basic/Premium/Ultra]
+    C --> D[Generate Pass Reference]
+    D --> E[Auto-generate QR Code]
+    E --> F[Auto-generate NFC ID]
+    F --> G{Guest Enrollment}
+    
+    G -->|QR Method| H[Guest Receives Pass Reference]
+    G -->|Face Method| I[Guest Enrolls Face]
+    G -->|NFC Method| J[Staff Encodes Wristband]
+    
+    H --> K[Guest Scans QR Code]
+    K --> L[Display Guest Pass Portal]
+    
+    I --> I1[Capture Face Photo]
+    I1 --> I2[Collect Digital Signature]
+    I2 --> I3[Save Biometric Data]
+    I3 --> L
+    
+    J --> J1[Load Pass by Reference]
+    J1 --> J2[Write NFC ID to Wristband]
+    J2 --> J3[Guest Receives Wristband]
+    J3 --> L
+    
+    L --> M[Display Tier Benefits]
+    M --> N[Show Linked Venues]
+    N --> O[Enable Quick Booking]
+    
+    P[Staff Scanner] --> Q{Scan Method}
+    Q -->|QR| R[Scan QR Code]
+    Q -->|Face| S[Capture Face Photo]
+    Q -->|NFC| T[Tap Wristband]
+    R --> U[Verify Pass]
+    S --> U
+    T --> U
+    U --> V{Valid?}
+    V -->|Yes| W[Grant Access + Log]
+    V -->|No| X[Deny + Alert]
+    
+    style A fill:#14B8A6,color:#fff
+    style D fill:#14B8A6,color:#fff
+    style W fill:#10B981,color:#fff
+    style X fill:#EF4444,color:#fff
+            </div>
+            <div class="mt-6 bg-teal-50 border-l-4 border-teal-500 p-4 rounded">
+                <h3 class="font-bold text-teal-900 mb-2"><i class="fas fa-vial mr-2"></i>How to Test:</h3>
+                <ol class="list-decimal list-inside text-teal-800 space-y-1">
+                    <li><strong>Create Pass:</strong> Admin → OnePass tab → Create Pass → Set room, tier, dates</li>
+                    <li><strong>QR Method:</strong> Copy Pass Reference → Visit <code class="bg-teal-100 px-2 py-1 rounded">/guest-pass/PASS-XXX</code></li>
+                    <li><strong>Face Enrollment:</strong> Click "Enroll Face" → Allow camera → Capture photo → Sign</li>
+                    <li><strong>NFC Encoding:</strong> Admin → NFC Encoding Station → Enter Pass Ref → Encode wristband</li>
+                    <li><strong>Verification:</strong> Staff → Scanner → Tap wristband or scan QR or use face recognition</li>
+                    <li><strong>Guest Portal:</strong> Link pass with PIN → View tier benefits → See linked venues</li>
+                    <li><strong>Analytics:</strong> Admin → Analytics tab → View verification method breakdown</li>
+                </ol>
+            </div>
+        </div>
+
+        <!-- 5. Beach Booking Flow -->
+        <div id="beach-flow" class="bg-white rounded-xl shadow-lg p-8 flow-card">
+            <div class="flex items-center gap-3 mb-6">
+                <div class="w-12 h-12 bg-cyan-100 rounded-full flex items-center justify-center">
+                    <i class="fas fa-umbrella-beach text-cyan-600 text-xl"></i>
+                </div>
+                <div>
+                    <h2 class="text-2xl font-bold text-gray-800">5. Beach Booking Flow</h2>
+                    <p class="text-gray-600">Visual beach map → Book spot → QR check-in</p>
+                </div>
+            </div>
+            <div class="mermaid">
+graph TD
+    A[Guest Views Homepage] --> B[See Traffic Light Indicator]
+    B --> C{Beach Status}
+    C -->|Green| D[Plenty Available]
+    C -->|Yellow| E[Filling Up]
+    C -->|Red| F[Almost Full]
+    
+    D --> G[Click Beach Booking Card]
+    E --> G
+    F --> G
+    
+    G --> H[View Beach Map]
+    H --> I[See Available Spots]
+    I --> J{Select Spot}
+    J -->|Premium| K[Premium Spot Selected]
+    J -->|Standard| L[Standard Spot Selected]
+    
+    K --> M[Choose Date & Time]
+    L --> M
+    M --> N[Morning/Afternoon/Full Day]
+    N --> O[Enter Guest Details]
+    O --> P[Auto-fill with Digital Pass]
+    P --> Q[Confirm Booking]
+    Q --> R[Generate Booking QR Code]
+    
+    S[Guest Arrives at Beach] --> T[Staff Scans Booking QR]
+    T --> U{Valid Booking?}
+    U -->|Yes| V[Mark Checked-In]
+    U -->|No| W[Show Error]
+    V --> X[Guide Guest to Spot]
+    
+    Y[Admin Live Beach Map] --> Z[Real-time Spot Status]
+    Z --> AA{Walk-in Guest?}
+    AA -->|Yes| AB[Quick Book Available Spot]
+    AB --> R
+    
+    style A fill:#06B6D4,color:#fff
+    style R fill:#10B981,color:#fff
+    style V fill:#10B981,color:#fff
+            </div>
+            <div class="mt-6 bg-cyan-50 border-l-4 border-cyan-500 p-4 rounded">
+                <h3 class="font-bold text-cyan-900 mb-2"><i class="fas fa-vial mr-2"></i>How to Test:</h3>
+                <ol class="list-decimal list-inside text-cyan-800 space-y-1">
+                    <li><strong>Setup:</strong> Admin → Beach Management → Design beach map with spots</li>
+                    <li><strong>Guest Booking:</strong> Homepage → Beach card → See traffic light → Click "Book Now"</li>
+                    <li><strong>Select Spot:</strong> Click on available (green) spot on map → Choose time slot</li>
+                    <li><strong>Quick Fill:</strong> Enter room number to auto-fill guest details</li>
+                    <li><strong>Confirmation:</strong> Complete booking → Receive QR code</li>
+                    <li><strong>Check-In:</strong> Staff Dashboard → Scan booking QR → Mark checked-in</li>
+                    <li><strong>Walk-In:</strong> Admin → Live Beach Map → Book for Walk-In Guest</li>
+                    <li><strong>Analytics:</strong> View occupancy rate and booking statistics</li>
+                </ol>
+            </div>
+        </div>
+
+        <!-- 6. Restaurant Booking Flow -->
+        <div id="restaurant-flow" class="bg-white rounded-xl shadow-lg p-8 flow-card">
+            <div class="flex items-center gap-3 mb-6">
+                <div class="w-12 h-12 bg-orange-100 rounded-full flex items-center justify-center">
+                    <i class="fas fa-utensils text-orange-600 text-xl"></i>
+                </div>
+                <div>
+                    <h2 class="text-2xl font-bold text-gray-800">6. Restaurant Booking Flow</h2>
+                    <p class="text-gray-600">Browse menu → Reserve table → Check-in & dine</p>
+                </div>
+            </div>
+            <div class="mermaid">
+graph TD
+    A[Guest Opens Restaurant Page] --> B[View Restaurant Details]
+    B --> C[Browse Menu]
+    C --> D{Tier Benefits?}
+    D -->|Yes| E[See Included Items]
+    D -->|No| F[Standard Menu]
+    
+    E --> G[Click Reserve Table]
+    F --> G
+    
+    G --> H[View Floor Plan]
+    H --> I[See Available Tables]
+    I --> J[Select Table]
+    J --> K[Choose Date & Time Slot]
+    K --> L{Time Available?}
+    L -->|Yes| M[Enter Guest Info]
+    L -->|No| N[Show Alternative Times]
+    N --> K
+    
+    M --> O[Auto-fill with Pass]
+    O --> P[Add Special Requests]
+    P --> Q[Confirm Reservation]
+    Q --> R[Generate Reservation QR]
+    
+    S[Guest Arrives at Restaurant] --> T[Staff Checks Reservation]
+    T --> U[Scan Reservation QR]
+    U --> V{Valid?}
+    V -->|Yes| W[Seat Guest at Table]
+    V -->|No| X[Check Waitlist]
+    
+    W --> Y[Mark Table Occupied]
+    Y --> Z[Guest Dines]
+    Z --> AA[Mark Table Available]
+    
+    AB[Admin Restaurant Management] --> AC[Create Restaurant]
+    AC --> AD[Design Floor Plan]
+    AD --> AE[Add Tables & Zones]
+    AE --> AF[Set Time Slots]
+    AF --> AG[Configure Menu]
+    
+    style A fill:#F59E0B,color:#fff
+    style R fill:#10B981,color:#fff
+    style W fill:#10B981,color:#fff
+            </div>
+            <div class="mt-6 bg-orange-50 border-l-4 border-orange-500 p-4 rounded">
+                <h3 class="font-bold text-orange-900 mb-2"><i class="fas fa-vial mr-2"></i>How to Test:</h3>
+                <ol class="list-decimal list-inside text-orange-800 space-y-1">
+                    <li><strong>Setup:</strong> Admin → Restaurant Management → Create restaurant</li>
+                    <li><strong>Floor Plan:</strong> Design floor plan → Add tables → Set capacities</li>
+                    <li><strong>Time Slots:</strong> Configure breakfast (7:30 AM), lunch (12:30 PM), dinner (7 PM)</li>
+                    <li><strong>Menu:</strong> Add menu items with pricing and descriptions</li>
+                    <li><strong>Guest Booking:</strong> Browse restaurants → Select "Le Jardin" → View menu</li>
+                    <li><strong>Reserve:</strong> Click "Reserve Table" → Choose date/time → Select table on floor plan</li>
+                    <li><strong>Auto-fill:</strong> Use pass reference or room number to auto-fill details</li>
+                    <li><strong>Check-in:</strong> Staff Dashboard → Scan reservation QR → Mark seated</li>
+                </ol>
+            </div>
+        </div>
+
+        <!-- 7. My Perfect Week Flow -->
+        <div id="myweek-flow" class="bg-white rounded-xl shadow-lg p-8 flow-card">
+            <div class="flex items-center gap-3 mb-6">
+                <div class="w-12 h-12 bg-pink-100 rounded-full flex items-center justify-center">
+                    <i class="fas fa-calendar text-pink-600 text-xl"></i>
+                </div>
+                <div>
+                    <h2 class="text-2xl font-bold text-gray-800">7. My Perfect Week Timeline Planner</h2>
+                    <p class="text-gray-600">Interactive timeline → Add offerings → Book activities</p>
+                </div>
+            </div>
+            <div class="mermaid">
+graph TD
+    A[Guest Links Digital Pass] --> B[Click My Week Button]
+    B --> C[Load Timeline for Stay]
+    C --> D[Display Check-in to Check-out]
+    
+    D --> E[Auto-populate Confirmed Bookings]
+    E --> E1[Activities appear in blue]
+    E --> E2[Restaurants appear in orange]
+    E --> E3[Beach bookings appear in cyan]
+    E --> E4[Spa appear in pink]
+    
+    E1 --> F{Add More?}
+    E2 --> F
+    E3 --> F
+    E4 --> F
+    
+    F -->|Yes| G[Click Quick Add Button]
+    F -->|No| H[View Complete Timeline]
+    
+    G --> I[Browse Hotel Offerings Modal]
+    I --> J[Filter by Type]
+    J --> K[All/Activities/Dining/Spa/Events]
+    K --> L[Select Offering Card]
+    
+    L --> M[View Offering Details]
+    M --> N[Choose Date & Time]
+    N --> O{Booking Required?}
+    O -->|Yes| P[Add as Planned]
+    O -->|No| Q[Add as Custom]
+    
+    P --> R[Timeline Updates Instantly]
+    Q --> R
+    
+    R --> S{Action on Item}
+    S -->|Edit| T[Update Time/Details]
+    S -->|Delete| U[Remove from Timeline]
+    S -->|Book| V[Complete Booking]
+    
+    V --> W[Redirect to Booking Page]
+    W --> X[Confirm Booking]
+    X --> Y[Update Timeline Status]
+    Y --> Z[Mark as Confirmed]
+    
+    style A fill:#EC4899,color:#fff
+    style I fill:#EC4899,color:#fff
+    style Z fill:#10B981,color:#fff
+            </div>
+            <div class="mt-6 bg-pink-50 border-l-4 border-pink-500 p-4 rounded">
+                <h3 class="font-bold text-pink-900 mb-2"><i class="fas fa-vial mr-2"></i>How to Test:</h3>
+                <ol class="list-decimal list-inside text-pink-800 space-y-1">
+                    <li><strong>Access:</strong> Homepage → Enter PIN → Click "My Week" button (purple calendar icon)</li>
+                    <li><strong>View Timeline:</strong> See day-by-day view of entire stay with 30+ time slots</li>
+                    <li><strong>Existing Bookings:</strong> Confirmed bookings appear automatically with colors</li>
+                    <li><strong>Add Activity:</strong> Click "Quick Add" button → Browse 50+ offerings</li>
+                    <li><strong>Filter:</strong> Use "All/Activities/Dining/Spa/Events" filters</li>
+                    <li><strong>Select Offering:</strong> Click "Couples Massage Package" → Choose date/time</li>
+                    <li><strong>Add to Timeline:</strong> See yellow "Booking Required" badge → Add as planned</li>
+                    <li><strong>Manage Items:</strong> Edit time, delete, or complete booking from timeline</li>
+                </ol>
+            </div>
+        </div>
+
+        <!-- 8. Mood Check Flow -->
+        <div id="mood-flow" class="bg-white rounded-xl shadow-lg p-8 flow-card">
+            <div class="flex items-center gap-3 mb-6">
+                <div class="w-12 h-12 bg-red-100 rounded-full flex items-center justify-center">
+                    <i class="fas fa-smile text-red-600 text-xl"></i>
+                </div>
+                <div>
+                    <h2 class="text-2xl font-bold text-gray-800">8. Save My Stay - Daily Mood Check</h2>
+                    <p class="text-gray-600">Prevent negative reviews with proactive feedback</p>
+                </div>
+            </div>
+            <div class="mermaid">
+graph TD
+    A[Guest Links Pass with PIN] --> B[Wait 2 Seconds]
+    B --> C{Shown Today?}
+    C -->|Yes| D[Don't Show Modal]
+    C -->|No| E[Display Mood Check Modal]
+    
+    E --> F[Personalized Greeting]
+    F --> G[Show Day Number of Stay]
+    G --> H{Select Mood}
+    
+    H -->|😊 Happy| I[Happy Path]
+    H -->|😐 Okay| J[Okay Path]
+    H -->|😟 Unhappy| K[Unhappy Path]
+    
+    I --> I1[Optional Positive Feedback]
+    I1 --> I2[Select: Food/Beach/Staff/Activities]
+    I2 --> I3[Request Review]
+    I3 --> I4{Choose Platform}
+    I4 -->|TripAdvisor| I5[Redirect to TripAdvisor]
+    I4 -->|Google| I6[Redirect to Google Reviews]
+    I5 --> I7[Log Review Click]
+    I6 --> I7
+    I7 --> I8[Thank You Screen]
+    
+    J --> J1[Thank You Message]
+    J1 --> J2[Log Neutral Mood]
+    
+    K --> K1[Show Sorry Message]
+    K1 --> K2[5-Min Response Guarantee]
+    K2 --> K3[Select Issue Categories]
+    K3 --> K4[Food/Room/Noise/Staff/Facilities]
+    K4 --> K5[Optional Comments]
+    K5 --> K6[Submit to Management]
+    K6 --> K7[Create URGENT Ticket]
+    
+    K7 --> L[Admin Dashboard Alert]
+    L --> M[Manager Sees RED ALERT]
+    M --> N[Call Guest Within 5 Min]
+    N --> O[Resolve Issue]
+    O --> P{Resolution}
+    P -->|Successful| Q[Mark Resolved]
+    P -->|Escalated| R[Offer Compensation]
+    Q --> S[Prevent Negative Review]
+    R --> S
+    
+    T[Admin Mood Dashboard] --> U[View Today's Moods]
+    U --> V[😊 Happy: 60%]
+    U --> W[😐 Okay: 32%]
+    U --> X[😟 Unhappy: 8%]
+    X --> Y[2 Urgent Tickets]
+    
+    style E fill:#EF4444,color:#fff
+    style K7 fill:#EF4444,color:#fff
+    style S fill:#10B981,color:#fff
+            </div>
+            <div class="mt-6 bg-red-50 border-l-4 border-red-500 p-4 rounded">
+                <h3 class="font-bold text-red-900 mb-2"><i class="fas fa-vial mr-2"></i>How to Test:</h3>
+                <ol class="list-decimal list-inside text-red-800 space-y-1">
+                    <li><strong>Trigger:</strong> Go to homepage → Enter PIN 123456 → Wait 2 seconds</li>
+                    <li><strong>Happy Path:</strong> Click 😊 Great → Select positive items → Request TripAdvisor review</li>
+                    <li><strong>Okay Path:</strong> Click 😐 → See thank you message</li>
+                    <li><strong>Unhappy Path:</strong> Click 😟 Not Happy → Select issues → Type comments → Submit</li>
+                    <li><strong>Admin View:</strong> Admin → Feedback tab → See urgent alert in RED</li>
+                    <li><strong>Mood Stats:</strong> Admin → View today's mood breakdown with percentages</li>
+                    <li><strong>Response:</strong> Click "Mark Resolved" after contacting guest</li>
+                    <li><strong>ROI:</strong> Each prevented bad review saves ~$15,000/month!</li>
+                </ol>
+            </div>
+        </div>
+
+        <!-- 9. Tier Benefits Flow -->
+        <div id="tier-flow" class="bg-white rounded-xl shadow-lg p-8 flow-card">
+            <div class="flex items-center gap-3 mb-6">
+                <div class="w-12 h-12 bg-yellow-100 rounded-full flex items-center justify-center">
+                    <i class="fas fa-trophy text-yellow-600 text-xl"></i>
+                </div>
+                <div>
+                    <h2 class="text-2xl font-bold text-gray-800">9. Tier Benefits System</h2>
+                    <p class="text-gray-600">All-inclusive tiers with granular benefit control</p>
+                </div>
+            </div>
+            <div class="mermaid">
+graph TD
+    A[Admin Creates Tier] --> B[Set Tier Details]
+    B --> C[Name/Color/Icon/Description]
+    C --> D{Use Template?}
+    D -->|Yes| E[Apply Basic/Premium/Ultra]
+    D -->|No| F[Add Benefits Manually]
+    
+    E --> G[Benefits Auto-added]
+    F --> G
+    
+    G --> H[Configure Each Benefit]
+    H --> I[Set Category: Dining/Drinks/Recreation]
+    I --> J[Set Benefit Type]
+    J --> K[Set Access Level]
+    K --> K1[Unlimited/Limited/Once Daily]
+    K1 --> L{Link Venues?}
+    L -->|Yes| M[Select Multiple Venues]
+    L -->|No| N[Save Benefit]
+    
+    M --> M1[Add Venue 1: Azure Beach Grill]
+    M1 --> M2[Set CTA: View Restaurant]
+    M2 --> M3[Add Venue 2: Rooftop Lounge]
+    M3 --> M4[Set CTA: View Bar]
+    M4 --> M5[Reorder with Arrows]
+    M5 --> N
+    
+    N --> O[Guest Experience]
+    O --> P[Guest Links Pass]
+    P --> Q[Tier Benefits Card Appears]
+    Q --> R[Show Tier Badge & Color]
+    R --> S[Click Expand]
+    S --> T[View All Benefits by Category]
+    T --> U[See Linked Venues as Cards]
+    U --> V[Click Venue Card]
+    V --> W[Open Venue Detail Page]
+    
+    X[Admin Benefit Management] --> Y[Multi-venue Junction Table]
+    Y --> Z[Each Benefit → Multiple Venues]
+    Z --> AA[Custom CTA per Venue]
+    AA --> AB[Thumbnail Display]
+    
+    style A fill:#EAB308,color:#fff
+    style M fill:#EAB308,color:#fff
+    style U fill:#10B981,color:#fff
+            </div>
+            <div class="mt-6 bg-yellow-50 border-l-4 border-yellow-500 p-4 rounded">
+                <h3 class="font-bold text-yellow-900 mb-2"><i class="fas fa-vial mr-2"></i>How to Test:</h3>
+                <ol class="list-decimal list-inside text-yellow-800 space-y-1">
+                    <li><strong>Create Tier:</strong> Admin → OnePass → Tier Management → Create New Tier</li>
+                    <li><strong>Basic Info:</strong> Set name "Gold Tier", color gold, icon trophy</li>
+                    <li><strong>Add Benefits:</strong> Benefits tab → Add Benefit → Choose category "Dining"</li>
+                    <li><strong>Link Venues:</strong> Scroll to Multi-Venue section → Select "Azure Beach Grill"</li>
+                    <li><strong>Add More:</strong> Click Add → Select "Rooftop Lounge" → Set CTA "View Bar"</li>
+                    <li><strong>Reorder:</strong> Use up/down arrows to reorder venues</li>
+                    <li><strong>Guest View:</strong> Homepage → Enter PIN → See tier card → Expand benefits</li>
+                    <li><strong>Click Venue:</strong> Click venue card → Opens venue details with booking option</li>
+                </ol>
+            </div>
+        </div>
+
+        <!-- 10. Chatbot Assistance Flow -->
+        <div id="chatbot-flow" class="bg-white rounded-xl shadow-lg p-8 flow-card">
+            <div class="flex items-center gap-3 mb-6">
+                <div class="w-12 h-12 bg-indigo-100 rounded-full flex items-center justify-center">
+                    <i class="fas fa-robot text-indigo-600 text-xl"></i>
+                </div>
+                <div>
+                    <h2 class="text-2xl font-bold text-gray-800">10. AI Chatbot with Auto-Detection</h2>
+                    <p class="text-gray-600">Context-aware AI assistant with guest session integration</p>
+                </div>
+            </div>
+            <div class="mermaid">
+graph TD
+    A[Guest Opens Page] --> B[Chatbot Button Visible]
+    B --> C{Pass Linked?}
+    C -->|Yes| D[Read Guest Session from localStorage]
+    C -->|No| E[Standard Chatbot Mode]
+    
+    D --> F[Extract Guest Context]
+    F --> F1[Guest Name: John]
+    F --> F2[Tier: Gold]
+    F --> F3[Room: 305]
+    F --> F4[Benefits List]
+    
+    F1 --> G[Guest Clicks Chatbot]
+    F2 --> G
+    F3 --> G
+    F4 --> G
+    E --> G
+    
+    G --> H[Chatbot Window Opens]
+    H --> I[Guest Types Question]
+    I --> J[Example: Can I access the spa?]
+    
+    J --> K[Send to AI with Context]
+    K --> L{Has Guest Context?}
+    L -->|Yes| M[Enhanced Prompt]
+    L -->|No| N[Standard Prompt]
+    
+    M --> M1[Add: Guest John, Gold Tier]
+    M1 --> M2[Add: Tier Benefits List]
+    M2 --> M3[Add: Property Info]
+    M3 --> O[AI Processes]
+    
+    N --> O
+    
+    O --> P[AI Response]
+    P --> Q{Context-Aware?}
+    Q -->|Yes| R[Yes John! Your Gold Tier includes spa access]
+    Q -->|No| S[General Response]
+    
+    R --> T[Display with Rich Formatting]
+    S --> T
+    
+    T --> U{Follow-up?}
+    U -->|Yes| V[Ask: Would you like to book?]
+    U -->|No| W[End Conversation]
+    
+    V --> X[Provide Booking Link]
+    X --> Y[Guest Clicks Link]
+    Y --> Z[Redirect to Booking Page]
+    Z --> AA[Pre-fill with Guest Data]
+    
+    style D fill:#6366F1,color:#fff
+    style M fill:#6366F1,color:#fff
+    style R fill:#10B981,color:#fff
+            </div>
+            <div class="mt-6 bg-indigo-50 border-l-4 border-indigo-500 p-4 rounded">
+                <h3 class="font-bold text-indigo-900 mb-2"><i class="fas fa-vial mr-2"></i>How to Test:</h3>
+                <ol class="list-decimal list-inside text-indigo-800 space-y-1">
+                    <li><strong>Without Pass:</strong> Homepage → Click chatbot icon → Ask "What activities are available?"</li>
+                    <li><strong>Link Pass:</strong> Enter PIN 123456 → Pass links → Session stored</li>
+                    <li><strong>With Context:</strong> Open chatbot → Ask "What's included in my tier?"</li>
+                    <li><strong>Personalized:</strong> AI responds "Hi John! Your Gold Tier includes..."</li>
+                    <li><strong>Benefit Query:</strong> Ask "Can I access the spa?" → AI checks your tier</li>
+                    <li><strong>Booking Help:</strong> Ask "How do I book a restaurant?" → AI provides link</li>
+                    <li><strong>Context Aware:</strong> Ask "What's my room number?" → AI knows from session</li>
+                    <li><strong>Multi-language:</strong> Change language → Chatbot responds in that language</li>
+                </ol>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Footer -->
+    <div class="bg-gray-800 text-white py-8">
+        <div class="max-w-7xl mx-auto px-4 text-center">
+            <p class="text-gray-400">Paradise Resort - Activity Booking Platform</p>
+            <p class="text-gray-500 text-sm mt-2">Built with Hono + Cloudflare Workers + D1 Database</p>
+            <div class="mt-4">
+                <a href="/" class="text-blue-400 hover:text-blue-300 mx-3">
+                    <i class="fas fa-home mr-1"></i>Home
+                </a>
+                <a href="/admin-login.html" class="text-purple-400 hover:text-purple-300 mx-3">
+                    <i class="fas fa-cog mr-1"></i>Admin
+                </a>
+                <a href="/vendor/login" class="text-green-400 hover:text-green-300 mx-3">
+                    <i class="fas fa-store mr-1"></i>Vendor
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Initialize Mermaid
+        mermaid.initialize({ 
+            startOnLoad: true,
+            theme: 'default',
+            themeVariables: {
+                primaryColor: '#3B82F6',
+                primaryTextColor: '#fff',
+                primaryBorderColor: '#2563EB',
+                lineColor: '#6B7280',
+                secondaryColor: '#10B981',
+                tertiaryColor: '#F59E0B'
+            }
+        });
+
+        // Smooth scroll for navigation links
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                }
+            });
+        });
+    </script>
+</body>
+</html>

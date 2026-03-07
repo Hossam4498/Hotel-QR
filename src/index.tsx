@@ -243,6 +243,17 @@ app.get('/features/face-scan', async (c) => {
   return c.html(await response.text())
 })
 
+// Application Flow Diagrams
+app.get('/flows', async (c) => {
+  const response = await c.env.ASSETS.fetch(new URL('/flows.html', c.req.url))
+  return c.html(await response.text())
+})
+
+app.get('/flows.html', async (c) => {
+  const response = await c.env.ASSETS.fetch(new URL('/flows.html', c.req.url))
+  return c.html(await response.text())
+})
+
 // ============================================
 // UTILITY FUNCTIONS
 // ============================================
